@@ -1,0 +1,38 @@
+name: DMR checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_USER: dmr
+          POSTGRES_PASSWORD: dmr-local
+          POSTGRES_DB: dmr
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready -U dmr -d dmr" --health-interval=2s --health-timeout=3s --health-retries=20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.6'
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - run: uv sync --locked
+      - run: uv run --locked ruff check backend && uv run --locked ruff format --check backend
+      - run: uv run --locked python backend/manage.py makemigrations --check --dry-run
+      - run: uv run --locked python backend/manage.py migrate --noinput
+      - run: uv run --locked pytest
+      - working-directory: web
+        run: |
+          npm exec --yes --package=npm@11.21.3 -- npm ci
+          npm exec --yes --package=npm@11.21.3 -- npm run lint
+          npm exec --yes --package=npm@11.21.3 -- npm test
+          npm exec --yes --package=npm@11.21.3 -- npm run build
+          npm exec --yes --package=npm@11.21.3 -- npm exec -- playwright install --with-deps chromium
+          npm exec --yes --package=npm@11.21.3 -- npm run test:e2e

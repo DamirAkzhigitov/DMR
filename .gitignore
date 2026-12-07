@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.idea/
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+backend/staticfiles/
+web/node_modules/
+web/dist/
+web/playwright-report/
+web/test-results/
+
+*.md
