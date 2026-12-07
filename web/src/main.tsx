@@ -48,7 +48,7 @@ function App() {
     <main id="content" className="shell" tabIndex={-1}>
       {error && <p className="error" role="alert">{error}</p>}
       <Routes>
-        <Route path="/" element={<MarketHome />} />
+        <Route path="/" element={<MarketHome playerHandle={player?.handle} />} />
         {modes.map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountForm key={mode} mode={mode} onSignedIn={signedIn} />} />)}
         <Route path="*" element={<section className="panel"><h1>{en.notFound}</h1><Link to="/">{en.home}</Link></section>} />
       </Routes>

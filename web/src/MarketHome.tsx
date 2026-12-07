@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MarketChart } from './MarketChart'
 import { creditBalance, en } from './copy'
+import { TradingPanel } from './TradingPanel'
 import { useReplay } from './useReplay'
 
 const dateFormat = new Intl.DateTimeFormat('en', { timeZone: 'America/New_York', dateStyle: 'medium' })
@@ -8,7 +9,7 @@ const timeFormat = new Intl.DateTimeFormat('en', { timeZone: 'America/New_York',
 const quoteTime = new Intl.DateTimeFormat('en', { timeZone: 'America/New_York', timeStyle: 'medium' })
 const priceFormat = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-export function MarketHome() {
+export function MarketHome({ playerHandle }: { playerHandle?: string }) {
   const { replay, disconnected } = useReplay()
   const [recent, setRecent] = useState(false)
   const badge = disconnected ? en.reconnecting
@@ -56,5 +57,6 @@ export function MarketHome() {
         : <p className="chart-empty">{en.chartEmpty}</p>}
       <p className="replay-note"><a href="https://www.tradingview.com/">{en.chartCredit}</a> · {en.chartCopyright}</p>
     </section>
+    {playerHandle && session && <TradingPanel key={`${playerHandle}:${session.date}`} date={session.date} marketLive={replay?.marketStatus === 'live'} />}
   </>
 }

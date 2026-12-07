@@ -92,6 +92,6 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
-    "DEFAULT_THROTTLE_RATES": {"account": "20/min", "email": "5/min"},
+    "DEFAULT_THROTTLE_RATES": {"account": "20/min", "email": "5/min", "trading": "60/min"},
     "NUM_PROXIES": 0,
 }

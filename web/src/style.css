@@ -54,3 +54,14 @@ footer { padding-block: 1.75rem; color: var(--muted); font-size: .9rem; }
 .chart-empty { display: grid; min-height: 12rem; place-items: center; padding: 1.25rem; text-align: center; color: var(--muted); }
 .chart-modes { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .chart-modes [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+.trading-panel { margin-top: 1rem; }
+.trading-panel h2 { margin: 0; }
+.trading-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
+form select { min-height: 2.75rem; border: 1px solid var(--edge); border-radius: .55rem; padding: .55rem .65rem; background: #10151d; color: inherit; font: inherit; }
+.trade-activity { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: clamp(.75rem, 4vw, 2rem); margin-top: 1rem; }
+.trade-list { padding: 0; list-style: none; }
+.trade-list li { padding: .65rem 0; border-top: 1px solid var(--edge); display: grid; gap: .4rem; overflow-wrap: anywhere; }
+.trade-list li > .button { justify-self: start; }
+.trade-list small { color: var(--muted); }
+.trade-feedback:empty { margin: 0; }

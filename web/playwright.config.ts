@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
+  workers: 1, // The replay and trading tests share one simulated exchange clock.
   use: {
     baseURL: 'http://localhost:5174',
     launchOptions: { executablePath: process.env.DMR_CHROMIUM_PATH },

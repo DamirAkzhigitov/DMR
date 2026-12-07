@@ -3,13 +3,15 @@ import { defineConfig } from 'vite'
 
 export default defineConfig(({ mode }) => {
   const backend = mode === 'e2e' ? 'http://127.0.0.1:8012' : 'http://127.0.0.1:8011'
+  // Preserve the browser-facing Host so Django can validate the same-origin CSRF token.
+  const proxy = { target: backend, changeOrigin: false }
   return {
     plugins: [react()],
     server: {
       host: 'localhost',
       port: 5173,
       strictPort: true,
-      proxy: { '/api': backend, '/admin': backend, '/static': backend },
+      proxy: { '/api': proxy, '/admin': proxy, '/static': proxy },
     },
   }
 })

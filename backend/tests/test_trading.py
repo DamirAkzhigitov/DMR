@@ -6,9 +6,11 @@ from uuid import uuid4
 
 import pytest
 from accounts.models import User
+from django.core.cache import cache
 from django.core.management import call_command
 from django.db import connection, connections
 from market.models import MarketSession, Tick
+from rest_framework.test import APIClient
 from trading.engine import OrderRequest, TradingError, cancel_order, run_pass, submit_order
 from trading.models import STARTING_UNITS, DailyAccount, DailyResult, Fill, Order, TradingSession
 
@@ -323,3 +325,123 @@ def test_last_tick_matches_before_session_close(clock):
         (Fill.Reason.CLOSE, 1),
     ]
     assert order.account.result.pnl_units == -200_000
+
+
+@pytest.fixture
+def trading_clients():
+    cache.clear()
+
+    def make_client(player=None):
+        client = APIClient(enforce_csrf_checks=True)
+        if player:
+            client.force_login(player)
+        token = client.get("/api/v1/account/session/").json()["csrfToken"]
+        return client, {"HTTP_X_CSRFTOKEN": token}
+
+    return make_client
+
+
+@pytest.mark.django_db
+def test_trading_api_privacy_csrf_and_retry(clock, trading_clients):
+    tape = make_tape([10000, 9500, 9100])
+    path = f"/api/v1/trading/{tape.date}/"
+    order_data = {
+        "requestId": str(uuid4()),
+        "side": "buy",
+        "kind": "limit",
+        "quantity": "2.001",
+        "limitPrice": "97.01",
+    }
+    for player in (None, make_player("unverified", verified=False)):
+        client, csrf = trading_clients(player)
+        assert client.get(path).status_code == 403
+        assert client.get(f"{path}fills/").status_code == 403
+        assert client.post(f"{path}orders/", order_data, format="json", **csrf).status_code == 403
+
+    first, csrf = trading_clients(make_player("verified"))
+    second, other_csrf = trading_clients(make_player("other"))
+    response = first.get(path)
+    assert "no-store" in response.headers["Cache-Control"]
+    assert response.json()["cash"] == "10000.00000"
+    assert not DailyAccount.objects.exists()
+    assert first.post(f"{path}orders/", order_data, format="json").status_code == 403
+    submitted = first.post(f"{path}orders/", order_data, format="json", **csrf)
+    assert submitted.status_code == 201
+    order = submitted.json()
+    assert order == {
+        "id": order["id"],
+        "side": "buy",
+        "kind": "limit",
+        "status": "open",
+        "quantity": "2.001",
+        "limitPriceCents": 9701,
+    }
+    assert first.get(path).json()["openOrders"] == [order]
+    assert second.get(path).json()["openOrders"] == []
+    cancel = f"{path}orders/{order['id']}/cancel/"
+    assert second.post(cancel, **other_csrf).status_code == 404
+    assert first.post(cancel).status_code == 403
+    assert (
+        first.post(
+            f"{path}orders/", {**order_data, "quantity": "1"}, format="json", **csrf
+        ).status_code
+        == 409
+    )
+
+    clock(OPEN + SECOND)
+    run_pass(OPEN + SECOND)
+    retry = first.post(f"{path}orders/", order_data, format="json", **csrf)
+    assert retry.status_code == 200 and retry.json()["status"] == "filled"
+    assert first.post(cancel, **csrf).json()["status"] == "filled"
+    assert Order.objects.count() == Fill.objects.count() == 1
+    snapshot = first.get(path).json()
+    assert snapshot["cash"] == "9808.90500" and snapshot["position"] == "2.001"
+    assert snapshot["fills"][0]["priceCents"] == 9500
+    assert snapshot["fills"][0]["fee"] == "1.00000"
+    assert second.get(f"{path}fills/").json() == {"fills": [], "nextBefore": None}
+
+    clock(tape.closes_at)
+    assert first.get(path).json()["settling"] is True
+    run_pass(tape.closes_at)
+    closed = first.get(path).json()
+    assert closed["result"] == {"pnl": "-10.00400", "playerFills": 1, "automaticFills": 1}
+    assert closed["position"] == "0.000" and closed["settling"] is False
+    assert second.get(path).json()["result"] is None
+
+
+@pytest.mark.django_db
+def test_trading_api_validation_and_fill_pagination(clock, trading_clients, monkeypatch):
+    monkeypatch.setattr("trading.views.FILL_PAGE_SIZE", 2)
+    tape = make_tape([10000, 9900])
+    path = f"/api/v1/trading/{tape.date}/"
+    first, csrf = trading_clients(make_player("verified"))
+    order_data = {"requestId": str(uuid4()), "side": "buy", "kind": "market", "quantity": "1.001"}
+    for changes in (
+        {"quantity": "0.0001"},
+        {"quantity": 1.001},
+        {"quantity": "1e-3"},
+        {"kind": "limit"},
+        {"limitPrice": "100.01"},
+        {"quantity": "9223372036854775.808"},
+    ):
+        assert (
+            first.post(
+                f"{path}orders/", {**order_data, **changes}, format="json", **csrf
+            ).status_code
+            == 400
+        )
+    assert not Order.objects.exists()
+    assert first.get("/api/v1/trading/2026-02-30/").status_code == 400
+    assert first.get(f"{path}fills/?before=-1").status_code == 400
+    for _ in range(3):
+        assert (
+            first.post(
+                f"{path}orders/", {**order_data, "requestId": str(uuid4())}, format="json", **csrf
+            ).status_code
+            == 201
+        )
+    snapshot = first.get(path).json()
+    assert len(snapshot["fills"]) == 2 and snapshot["nextBefore"] == snapshot["fills"][-1]["id"]
+    older = first.get(f"{path}fills/?before={snapshot['nextBefore']}").json()
+    assert len(older["fills"]) == 1 and older["nextBefore"] is None
+    assert int(older["fills"][0]["id"]) < int(snapshot["nextBefore"])
