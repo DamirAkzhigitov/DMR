@@ -129,3 +129,7 @@ class DailyResult(models.Model):
     rank = models.PositiveBigIntegerField(null=True)
 
     objects = DailyResultQuerySet.as_manager()
+
+
+class TradingWorkerHeartbeat(models.Model):
+    last_success_at = models.DateTimeField()
