@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .accounting import fixed
 from .engine import (
     OrderRequest,
     TradingError,
@@ -33,11 +34,6 @@ ERRORS = {
     "missing_tick": (503, "The current quote is unavailable. Try again."),
     "invalid_order": (400, "Invalid order."),
 }
-
-
-def fixed(value, places):
-    whole, fraction = divmod(abs(int(value)), 10**places)
-    return f"{'-' if value < 0 else ''}{whole}.{fraction:0{places}d}"
 
 
 class FixedInput(serializers.Field):

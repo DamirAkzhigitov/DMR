@@ -65,3 +65,13 @@ form select { min-height: 2.75rem; border: 1px solid var(--edge); border-radius:
 .trade-list li > .button { justify-self: start; }
 .trade-list small { color: var(--muted); }
 .trade-feedback:empty { margin: 0; }
+
+.result-date { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.result-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.result-nav:not(:empty) { margin-top: 1rem; }
+.result-table-wrap { overflow-x: auto; }
+.result-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.result-table th, .result-table td { border-bottom: 1px solid var(--edge); padding: .75rem; text-align: right; }
+.result-table thead th { color: var(--muted); font-size: .9rem; }
+.result-table :is(th, td):nth-child(2) { text-align: left; }
+.profile-handle, .profile-metrics dd { overflow-wrap: anywhere; }

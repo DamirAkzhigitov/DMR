@@ -2,10 +2,13 @@ from accounts import views
 from django.contrib import admin
 from django.urls import path
 from market import views as market_views
+from trading import public_views
 from trading import views as trading_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/v1/leaderboard/", public_views.Leaderboard.as_view()),
+    path("api/v1/players/<str:handle>/", public_views.PlayerProfile.as_view()),
     path("api/v1/trading/<str:day>/", trading_views.TradingSnapshot.as_view()),
     path("api/v1/trading/<str:day>/fills/", trading_views.TradingFills.as_view()),
     path("api/v1/trading/<str:day>/orders/", trading_views.SubmitOrder.as_view()),

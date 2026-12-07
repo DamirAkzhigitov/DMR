@@ -347,7 +347,7 @@ def finalize(session_id: int, now: datetime):
     ):
         return
     results = list(
-        DailyResult.objects.filter(account__session=session, player_fills__gt=0).order_by(
+        DailyResult.objects.eligible().filter(account__session=session).order_by(
             "-pnl_units", "pk"
         )
     )

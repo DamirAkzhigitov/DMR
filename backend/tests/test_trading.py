@@ -247,6 +247,11 @@ def test_exact_competition_ranks_exclude_no_fills(clock):
         3,
         None,
     ]
+    response = APIClient().get("/api/v1/leaderboard/", {"date": tape.date.isoformat()})
+    assert response.status_code == 200
+    assert [(row["rank"], row["handle"], row["netPnl"]) for row in response.json()["entries"]] == [
+        (1, "one", "98.00000"), (1, "two", "98.00000"), (3, "three", "8.00000"),
+    ]
 
 
 def race(*operations):

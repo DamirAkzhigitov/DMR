@@ -3,6 +3,11 @@ from dataclasses import dataclass
 from .models import FEE_UNITS, MAX_QUANTITY, DailyAccount, Order
 
 
+def fixed(value, places):
+    whole, fraction = divmod(abs(int(value)), 10**places)
+    return f"{'-' if value < 0 else ''}{whole}.{fraction:0{places}d}"
+
+
 @dataclass(frozen=True)
 class Balance:
     cash: int

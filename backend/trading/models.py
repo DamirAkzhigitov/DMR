@@ -15,6 +15,7 @@ class TradingSession(models.Model):
     )
     ruleset = models.CharField(max_length=32, default=RULESET)
     finalized_at = models.DateTimeField(null=True)
+    voided_at = models.DateTimeField(null=True, blank=True)
 
 
 class DailyAccount(models.Model):
@@ -115,9 +116,16 @@ class Fill(models.Model):
         ]
 
 
+class DailyResultQuerySet(models.QuerySet):
+    def eligible(self):
+        return self.filter(Q(player_fills__gt=0) | Q(automatic_fills__gt=0))
+
+
 class DailyResult(models.Model):
     account = models.OneToOneField(DailyAccount, on_delete=models.CASCADE, related_name="result")
     pnl_units = models.DecimalField(max_digits=50, decimal_places=0)
     player_fills = models.PositiveBigIntegerField()
     automatic_fills = models.PositiveBigIntegerField()
     rank = models.PositiveBigIntegerField(null=True)
+
+    objects = DailyResultQuerySet.as_manager()

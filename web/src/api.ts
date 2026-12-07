@@ -103,3 +103,29 @@ export const placeTradeOrder = (date: string, order: OrderDraft) =>
   postWithCsrf<TradeOrder>(`trading/${date}/orders`, order, AbortSignal.timeout(10_000))
 export const cancelTradeOrder = (date: string, id: string) =>
   postWithCsrf<TradeOrder>(`trading/${date}/orders/${id}/cancel`, {}, AbortSignal.timeout(10_000))
+
+export type Leaderboard = {
+  date: string | null
+  previousDate: string | null
+  nextDate: string | null
+  entries: { rank: number; handle: string; netPnl: string; playerFills: number; automaticFills: number }[]
+}
+
+export const getLeaderboard = (date: string | null, signal: AbortSignal) => request<Leaderboard>(
+  'leaderboard', { signal }, date === null ? '' : `?${new URLSearchParams({ date })}`,
+)
+
+export type PlayerProfile = {
+  handle: string
+  daysPlayed: number
+  winningDays: number
+  losingDays: number
+  flatDays: number
+  playerTrades: number
+  grossGains: string
+  grossLosses: string
+  netPnl: string
+}
+
+export const getPlayerProfile = (handle: string, signal: AbortSignal) =>
+  request<PlayerProfile>(`players/${encodeURIComponent(handle)}`, { signal })

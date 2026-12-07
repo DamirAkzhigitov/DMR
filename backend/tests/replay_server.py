@@ -26,9 +26,11 @@ def main():
     django.setup()
     from accounts.models import User
     from config.urls import urlpatterns
+    from market.calendar import session_hours
     from market.models import MarketSession
     from market.tapes import approve_tape
-    from trading.engine import run_pass
+    from trading.engine import finalize, run_pass
+    from trading.models import DailyAccount, DailyResult, TradingSession
 
     def stop(*_):
         raise SystemExit(0)
@@ -52,6 +54,35 @@ def main():
                 "fixture-only-password",
                 is_verified=True,
             )
+
+        competitors = [
+            User.objects.create_user(f"{handle}@example.test", handle, is_verified=True)
+            for handle in ("Coral", "Spruce", "Topaz")
+        ]
+        for days_earlier, results in (
+            (4, (800_000,)),
+            (3, (-10_000_000,)),
+            (2, (-125_000, 250_000, 250_000)),
+        ):
+            day = first.date - timedelta(days=days_earlier)
+            hours = session_hours(day)
+            tape = MarketSession.objects.create(
+                date=day,
+                opens_at=hours.opens_at,
+                closes_at=hours.closes_at,
+                approved_at=hours.opens_at - timedelta(seconds=1),
+            )
+            session = TradingSession.objects.create(market_session=tape)
+            for player, pnl in zip(competitors, results, strict=False):
+                account = DailyAccount.objects.create(
+                    session=session, player=player, closed_at=tape.closes_at
+                )
+                DailyResult.objects.create(
+                    account=account, pnl_units=pnl, player_fills=1, automatic_fills=1
+                )
+            finalize(session.pk, tape.closes_at)
+            if days_earlier == 3:
+                TradingSession.objects.filter(pk=session.pk).update(voided_at=tape.closes_at)
 
         start = (first.opens_at + timedelta(seconds=2100), monotonic())
         moments = {
