@@ -7,6 +7,7 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts'
 import { useEffect, useRef } from 'react'
+import { useTheme } from '@/shared/theme'
 import { copy } from '../copy'
 import { minuteBars, RECENT_SECONDS } from '../replay'
 import type { Tick } from '../types'
@@ -31,18 +32,29 @@ function chartTimeLabel(time: Time, withSeconds: boolean) {
   return null
 }
 
+function themeColor(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
 function setupChart(container: HTMLDivElement, recent: boolean) {
+  const grid = themeColor('--chart-grid')
+  const label = themeColor('--chart-label')
   const chart = createChart(container, {
     autoSize: true,
     layout: {
-      background: { type: ColorType.Solid, color: '#101b26' },
-      textColor: '#abbaca',
+      background: { type: ColorType.Solid, color: themeColor('--chart-bg') },
+      textColor: themeColor('--chart-text'),
+      fontFamily: 'Satoshi, system-ui, sans-serif',
       attributionLogo: false,
     },
-    grid: { vertLines: { color: '#263646' }, horzLines: { color: '#263646' } },
-    rightPriceScale: { borderColor: '#425365' },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    crosshair: {
+      vertLine: { color: themeColor('--chart-text'), labelBackgroundColor: label },
+      horzLine: { color: themeColor('--chart-text'), labelBackgroundColor: label },
+    },
+    rightPriceScale: { borderColor: grid },
     timeScale: {
-      borderColor: '#425365',
+      borderColor: grid,
       timeVisible: true,
       secondsVisible: recent,
       minBarSpacing: 0.05,
@@ -57,7 +69,7 @@ function setupChart(container: HTMLDivElement, recent: boolean) {
 
   function createRecentWriter() {
     const series = chart.addSeries(LineSeries, {
-      color: '#72edc3',
+      color: themeColor('--chart-line'),
       lineWidth: 2,
       priceLineVisible: false,
     })
@@ -75,8 +87,8 @@ function setupChart(container: HTMLDivElement, recent: boolean) {
   }
 
   function createSessionWriter() {
-    const up = '#72edc3',
-      down = '#ffb2a7'
+    const up = themeColor('--chart-up'),
+      down = themeColor('--chart-down')
     const series = chart.addSeries(CandlestickSeries, {
       upColor: up,
       borderUpColor: up,
@@ -111,6 +123,7 @@ export function MarketChart({
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<ReturnType<typeof setupChart> | null>(null)
   const fitted = useRef(false)
+  const { theme } = useTheme()
 
   useEffect(() => {
     if (!host.current) return
@@ -121,7 +134,7 @@ export function MarketChart({
       instance.chart.remove()
       view.current = null
     }
-  }, [recent])
+  }, [recent, theme])
 
   useEffect(() => {
     if (!view.current) return

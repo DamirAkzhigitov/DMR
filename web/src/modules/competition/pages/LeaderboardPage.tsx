@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router'
 import { profilePath } from '@/modules/profile/paths'
 import { sharedCopy } from '@/shared/copy'
 import { useResult } from '@/shared/hooks/useResult'
+import { signedTone } from '@/shared/money'
 import { getLeaderboard } from '../api'
 import { copy } from '../copy'
 import { leaderboardPath } from '../paths'
@@ -96,7 +97,7 @@ export function LeaderboardPage() {
                         <th scope="row">
                           <Link to={profilePath(entry.handle)}>{entry.handle}</Link>
                         </th>
-                        <td>{entry.netPnl}</td>
+                        <td className={signedTone(entry.netPnl)}>{entry.netPnl}</td>
                         <td>{entry.playerFills}</td>
                         <td>{entry.automaticFills}</td>
                       </tr>

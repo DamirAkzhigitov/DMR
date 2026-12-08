@@ -12,8 +12,8 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #edc47c;
-  outline-offset: 4px;
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 
 .shell {
@@ -45,13 +45,9 @@ a {
 
 .panel {
   padding: clamp(1.3rem, 5vw, 4rem);
-  border: 1px solid var(--edge);
+  border: 0;
   border-radius: 1.25rem;
-  background: #17212d;
-}
-
-.hero {
-  background: radial-gradient(ellipse at top right, #183d3b, transparent 55%), #17212d;
+  background: var(--surface);
 }
 
 h1 {
@@ -101,20 +97,29 @@ h1 {
   min-height: 2.75rem;
   padding: 0.55rem 0.85rem;
   border: 1px solid var(--edge);
-  border-radius: 0.55rem;
-  background: #17212d;
-  color: inherit;
+  border-radius: 999px;
+  background: var(--control);
+  color: var(--control-text);
   text-decoration: none;
   font: inherit;
   font-size: 0.95rem;
   cursor: pointer;
 }
 
-.primary {
-  color: #09251f;
-  background: var(--accent);
-  border-color: var(--accent);
+.primary,
+.theme-switch[aria-checked='true'] {
+  color: var(--primary-text);
+  background: var(--primary);
+  border-color: var(--primary);
   font-weight: 650;
+}
+
+.gain {
+  color: var(--up);
+}
+
+.loss {
+  color: var(--down);
 }
 
 .button:disabled {
@@ -137,9 +142,9 @@ form input {
   width: 100%;
   min-height: 2.75rem;
   border: 1px solid var(--edge);
-  border-radius: 0.55rem;
+  border-radius: 999px;
   padding: 0.55rem 0.65rem;
-  background: #10151d;
+  background: var(--control);
   color: inherit;
   font: inherit;
 }
@@ -147,9 +152,9 @@ form input {
 form select {
   min-height: 2.75rem;
   border: 1px solid var(--edge);
-  border-radius: 0.55rem;
+  border-radius: 999px;
   padding: 0.55rem 0.65rem;
-  background: #10151d;
+  background: var(--control);
   color: inherit;
   font: inherit;
 }
@@ -159,7 +164,7 @@ form button {
 }
 
 .error {
-  color: #ffb2a7;
+  color: var(--down);
 }
 
 .skip-link {
@@ -167,7 +172,7 @@ form button {
   left: 1rem;
   top: 1rem;
   padding: 0.6rem;
-  background: #10151d;
+  background: var(--bg);
 }
 
 .skip-link:not(:focus) {

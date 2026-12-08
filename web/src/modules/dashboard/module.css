@@ -1,6 +1,7 @@
 .module-dashboard .ticker {
   font-size: 1.2rem;
-  font-family: ui-monospace, monospace;
+  font-family: inherit;
+  letter-spacing: 0.06em;
   color: var(--accent);
   margin: 2.5rem 0 0.4rem;
 }
@@ -38,7 +39,7 @@
 
 .module-dashboard .price-chart,
 .module-dashboard .chart-empty {
-  background: #101b26;
+  background: var(--chart-bg);
   border: 1px solid var(--edge);
   border-radius: 0.75rem;
   margin: 1rem 0;

@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { leaderboardPath } from '@/modules/competition/paths'
 import { sharedCopy } from '@/shared/copy'
 import { useResult } from '@/shared/hooks/useResult'
+import { signedTone } from '@/shared/money'
 import { getPlayerProfile } from '../api'
 import { copy } from '../copy'
 
@@ -41,7 +42,9 @@ export function ProfilePage() {
             {stats.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd>{value}</dd>
+                <dd className={label === copy.netPnl ? signedTone(profile.netPnl) : undefined}>
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>

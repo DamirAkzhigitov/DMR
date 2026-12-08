@@ -1,9 +1,57 @@
+/* Satoshi, Indian Type Foundry. https://www.fontshare.com/fonts/satoshi */
+@font-face {
+  font-family: Satoshi;
+  src: url('./fonts/Satoshi-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  font-family: system-ui, sans-serif;
+  font-family: Satoshi, system-ui, sans-serif;
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--text);
+  --bg: #fff;
+  --text: #111;
+  --muted: #8e8e93;
+  --accent: #111;
+  --edge: #ececef;
+  --surface: #f5f5f7;
+  --control: #fff;
+  --control-text: #111;
+  --primary: #111;
+  --primary-text: #fff;
+  --up: #1f9d55;
+  --down: #d92d20;
+  --chart-bg: #fff;
+  --chart-text: #8e8e93;
+  --chart-grid: #ececef;
+  --chart-line: #111;
+  --chart-up: #1f9d55;
+  --chart-down: #d92d20;
+  --chart-label: #111;
+}
+
+:root[data-theme='dark'] {
   color-scheme: dark;
-  background: #10151d;
-  color: #f1f6fb;
-  --muted: #abbaca;
-  --accent: #72edc3;
-  --edge: #425365;
+  --bg: #0e0e0e;
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #f4f4f5;
+  --edge: #3a3a3e;
+  --surface: #17171a;
+  --control: #2a2a2e;
+  --control-text: #f4f4f5;
+  --primary: #f4f4f5;
+  --primary-text: #111;
+  --up: #3dd68c;
+  --down: #ff7a70;
+  --chart-bg: #101012;
+  --chart-text: #a1a1aa;
+  --chart-grid: #3a3a3e;
+  --chart-line: #f4f4f5;
+  --chart-up: #3dd68c;
+  --chart-down: #ff7a70;
+  --chart-label: #f4f4f5;
 }

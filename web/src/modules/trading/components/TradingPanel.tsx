@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api/client'
 import { sharedCopy } from '@/shared/copy'
+import { signedTone } from '@/shared/money'
 import {
   cancelTradeOrder,
   type FillPage,
@@ -246,7 +247,7 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
             <dl className="metrics">
               <div>
                 <dt>{text.result}</dt>
-                <dd>
+                <dd className={signedTone(snapshot.result.pnl)}>
                   {credits(snapshot.result.pnl)} <small>{sharedCopy.credits}</small>
                 </dd>
               </div>

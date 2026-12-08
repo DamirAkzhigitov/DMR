@@ -5,4 +5,5 @@ export const shellCopy = {
   disclaimer: 'Simulation only. No real trades, brokers, or prizes.',
   notFound: 'Page not found.',
   skip: 'Skip to content',
+  darkTheme: 'Dark theme',
 } as const

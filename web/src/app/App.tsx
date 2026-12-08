@@ -1,10 +1,12 @@
 import { Link, NavLink } from 'react-router'
 import { useSession } from '@/shared/session'
+import { ThemeName, useTheme } from '@/shared/theme'
 import { shellCopy } from './copy'
 import { AppRoutes, visibleNav } from './router'
 
 export function App() {
   const { player, error, signOut } = useSession()
+  const { theme, toggleTheme } = useTheme()
   const nav = visibleNav(player !== null)
 
   return (
@@ -24,6 +26,15 @@ export function App() {
           {shellCopy.brand}
         </Link>
         <nav aria-label="Main">
+          <button
+            type="button"
+            className="button theme-switch"
+            role="switch"
+            aria-checked={theme === ThemeName.Dark}
+            onClick={toggleTheme}
+          >
+            {shellCopy.darkTheme}
+          </button>
           {nav.map((item) => (
             <NavLink
               key={item.to}
