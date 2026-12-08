@@ -347,9 +347,7 @@ def finalize(session_id: int, now: datetime):
     ):
         return
     results = list(
-        DailyResult.objects.eligible().filter(account__session=session).order_by(
-            "-pnl_units", "pk"
-        )
+        DailyResult.objects.eligible().filter(account__session=session).order_by("-pnl_units", "pk")
     )
     rank, previous = None, None
     for index, result in enumerate(results, start=1):
