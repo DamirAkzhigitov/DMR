@@ -1,5 +1,5 @@
 import './module.css'
-import {routes} from './routes'
+import { routes } from './routes'
 
 export const dashboardModule = {
   id: 'dashboard',
@@ -7,4 +7,4 @@ export const dashboardModule = {
   nav: [],
 }
 
-export type {ReplayPage} from './types'
+export type { ReplayPage } from './types'

@@ -70,7 +70,7 @@ modules in the order their nav items should appear.
 ## Current modules
 
 | Module        | URL                                                        | Public export besides the module object         |
-|---------------|------------------------------------------------------------|-------------------------------------------------|
+| ------------- | ---------------------------------------------------------- | ----------------------------------------------- |
 | `dashboard`   | `/`                                                        | `ReplayPage`                                    |
 | `trading`     | none; ticket is embedded on the dashboard                  | `TradingPanel`, `TradeOrder`, `TradingSnapshot` |
 | `competition` | `/leaderboard`                                             | `paths.leaderboardPath`                         |

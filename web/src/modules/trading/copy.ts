@@ -14,8 +14,8 @@ export const copy = {
   price: 'Limit price (credits)',
   rules:
     'Minimum size and increment: 0.001 shares. Each fill costs 1 credit, including automatic closes. Market orders use the current server price.',
-  sides: {buy: 'Buy', sell: 'Sell'},
-  kinds: {market: 'Market', limit: 'Limit'},
+  sides: { buy: 'Buy', sell: 'Sell' },
+  kinds: { market: 'Market', limit: 'Limit' },
   outcomes: {
     open: 'Limit order is open.',
     filled: 'Order filled.',

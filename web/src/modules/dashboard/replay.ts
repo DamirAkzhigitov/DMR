@@ -1,4 +1,4 @@
-import type {Tick} from './types'
+import type { Tick } from './types'
 
 export const RECENT_SECONDS = 300
 const BUCKET_SECONDS = 60
@@ -39,7 +39,7 @@ export function minuteBars(ticks: Tick[]) {
       bar.high = Math.max(bar.high, price)
       bar.low = Math.min(bar.low, price)
     } else {
-      bars.push({sequence, open: price, high: price, low: price, close: price})
+      bars.push({ sequence, open: price, high: price, low: price, close: price })
     }
   }
   return bars

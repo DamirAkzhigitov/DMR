@@ -1,6 +1,6 @@
 import './module.css'
-import {TradingPanel} from './components/TradingPanel'
-import {routes} from './routes'
+import { TradingPanel } from './components/TradingPanel'
+import { routes } from './routes'
 
 export const tradingModule = {
   id: 'trading',
@@ -8,5 +8,5 @@ export const tradingModule = {
   nav: [],
 }
 
-export {TradingPanel}
-export type {TradeOrder, TradingSnapshot} from './types'
+export { TradingPanel }
+export type { TradeOrder, TradingSnapshot } from './types'

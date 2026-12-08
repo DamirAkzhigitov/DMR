@@ -1,8 +1,8 @@
-import {describe, expect, it} from 'vitest'
-import {minuteBars, sampleHistory} from './replay'
+import { describe, expect, it } from 'vitest'
+import { minuteBars, sampleHistory } from './replay'
 
 const tape = (count: number) =>
-  Array.from({length: count}, (_, sequence) => ({
+  Array.from({ length: count }, (_, sequence) => ({
     sequence,
     priceCents: sequence % 60 === 30 ? 11_000 : sequence % 60 === 54 ? 9_000 : 10_000,
   }))

@@ -33,11 +33,11 @@ export function readError(body: unknown): string {
 }
 
 export async function postWithCsrf<T>(path: string, fields: object, signal?: AbortSignal) {
-  const {csrfToken} = await request<Session>('account/session', {signal})
+  const { csrfToken } = await request<Session>('account/session', { signal })
   return request<T>(path, {
     signal,
     method: 'POST',
-    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
     body: JSON.stringify(fields),
   })
 }

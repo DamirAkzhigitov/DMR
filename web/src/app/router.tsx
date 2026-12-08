@@ -1,7 +1,7 @@
-import {Link, Route, Routes} from 'react-router'
-import {modules} from '@/modules'
-import type {NavItem} from '@/shared/module'
-import {shellCopy} from './copy'
+import { Link, Route, Routes } from 'react-router'
+import { modules } from '@/modules'
+import type { NavItem } from '@/shared/module'
+import { shellCopy } from './copy'
 
 export function visibleNav(signedIn: boolean): NavItem[] {
   return modules.flatMap((module) =>
@@ -18,7 +18,7 @@ export function AppRoutes() {
     <Routes>
       {modules.flatMap((module) =>
         module.routes.map((route) => (
-          <Route key={route.path} path={route.path} element={route.element}/>
+          <Route key={route.path} path={route.path} element={route.element} />
         ))
       )}
       <Route

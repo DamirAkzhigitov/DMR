@@ -1,8 +1,8 @@
-import {postWithCsrf, request, type Session} from '@/shared/api/client'
+import { postWithCsrf, request, type Session } from '@/shared/api/client'
 
-export type {Session}
+export type { Session }
 
-export const getSession = (signal?: AbortSignal) => request<Session>('account/session', {signal})
+export const getSession = (signal?: AbortSignal) => request<Session>('account/session', { signal })
 
 export const accountAction = (endpoint: string, fields: Record<string, string> = {}) =>
   postWithCsrf<Session | undefined>(`account/${endpoint}`, fields)

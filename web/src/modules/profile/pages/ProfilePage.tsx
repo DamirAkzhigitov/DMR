@@ -1,12 +1,12 @@
-import {Link, useParams} from 'react-router'
-import {leaderboardPath} from '@/modules/competition/paths'
-import {sharedCopy} from '@/shared/copy'
-import {useResult} from '@/shared/hooks/useResult'
-import {getPlayerProfile} from '../api'
-import {copy} from '../copy'
+import { Link, useParams } from 'react-router'
+import { leaderboardPath } from '@/modules/competition/paths'
+import { sharedCopy } from '@/shared/copy'
+import { useResult } from '@/shared/hooks/useResult'
+import { getPlayerProfile } from '../api'
+import { copy } from '../copy'
 
 export function ProfilePage() {
-  const {handle = ''} = useParams()
+  const { handle = '' } = useParams()
   const state = useResult(handle, getPlayerProfile)
   const profile = state && 'data' in state ? state.data : undefined
   const stats =

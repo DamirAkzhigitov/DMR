@@ -1,10 +1,10 @@
-import {Link, useSearchParams} from 'react-router'
-import {profilePath} from '@/modules/profile/paths'
-import {sharedCopy} from '@/shared/copy'
-import {useResult} from '@/shared/hooks/useResult'
-import {getLeaderboard} from '../api'
-import {copy} from '../copy'
-import {leaderboardPath} from '../paths'
+import { Link, useSearchParams } from 'react-router'
+import { profilePath } from '@/modules/profile/paths'
+import { sharedCopy } from '@/shared/copy'
+import { useResult } from '@/shared/hooks/useResult'
+import { getLeaderboard } from '../api'
+import { copy } from '../copy'
+import { leaderboardPath } from '../paths'
 
 export function LeaderboardPage() {
   const [params, setParams] = useSearchParams()
@@ -22,12 +22,12 @@ export function LeaderboardPage() {
         onSubmit={(event) => {
           event.preventDefault()
           const day = new FormData(event.currentTarget).get('date')
-          if (typeof day === 'string' && day) setParams({date: day})
+          if (typeof day === 'string' && day) setParams({ date: day })
         }}
       >
         <label>
           {copy.sessionDate}
-          <input key={chosen} type="date" name="date" defaultValue={chosen} required/>
+          <input key={chosen} type="date" name="date" defaultValue={chosen} required />
         </label>
         <button className="button primary" type="submit">
           {copy.viewDate}
@@ -79,28 +79,28 @@ export function LeaderboardPage() {
               >
                 <table className="result-table" aria-label={copy.standings}>
                   <thead>
-                  <tr>
-                    <th scope="col">{copy.rank}</th>
-                    <th scope="col">{copy.player}</th>
-                    <th scope="col">
-                      {copy.netPnl} ({sharedCopy.credits})
-                    </th>
-                    <th scope="col">{copy.playerFills}</th>
-                    <th scope="col">{copy.automaticFills}</th>
-                  </tr>
+                    <tr>
+                      <th scope="col">{copy.rank}</th>
+                      <th scope="col">{copy.player}</th>
+                      <th scope="col">
+                        {copy.netPnl} ({sharedCopy.credits})
+                      </th>
+                      <th scope="col">{copy.playerFills}</th>
+                      <th scope="col">{copy.automaticFills}</th>
+                    </tr>
                   </thead>
                   <tbody>
-                  {board.entries.map((entry) => (
-                    <tr key={entry.handle}>
-                      <td>{entry.rank}</td>
-                      <th scope="row">
-                        <Link to={profilePath(entry.handle)}>{entry.handle}</Link>
-                      </th>
-                      <td>{entry.netPnl}</td>
-                      <td>{entry.playerFills}</td>
-                      <td>{entry.automaticFills}</td>
-                    </tr>
-                  ))}
+                    {board.entries.map((entry) => (
+                      <tr key={entry.handle}>
+                        <td>{entry.rank}</td>
+                        <th scope="row">
+                          <Link to={profilePath(entry.handle)}>{entry.handle}</Link>
+                        </th>
+                        <td>{entry.netPnl}</td>
+                        <td>{entry.playerFills}</td>
+                        <td>{entry.automaticFills}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>

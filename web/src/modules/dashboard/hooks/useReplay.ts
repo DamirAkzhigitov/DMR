@@ -1,7 +1,7 @@
-import {useEffect, useState} from 'react'
-import {getReplay} from '../api'
-import {sampleHistory} from '../replay'
-import type {ReplayPage, Tick} from '../types'
+import { useEffect, useState } from 'react'
+import { getReplay } from '../api'
+import { sampleHistory } from '../replay'
+import type { ReplayPage, Tick } from '../types'
 
 type Replay = Omit<ReplayPage, 'ticks' | 'nextCursor'> & { points: Tick[] }
 
@@ -18,7 +18,7 @@ export function useReplay() {
       let delay = 2000
       try {
         const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)])
-        const {ticks, nextCursor, ...market} = await getReplay(cursor, signal)
+        const { ticks, nextCursor, ...market } = await getReplay(cursor, signal)
         if (controller.signal.aborted) return
         if (market.hasMore && (nextCursor === cursor || nextCursor === null)) throw new Error()
         cursor = nextCursor
@@ -50,5 +50,5 @@ export function useReplay() {
     }
   }, [])
 
-  return {replay, disconnected}
+  return { replay, disconnected }
 }

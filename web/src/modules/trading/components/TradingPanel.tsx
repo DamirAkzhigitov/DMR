@@ -1,6 +1,6 @@
-import {type FormEvent, useEffect, useState} from 'react'
-import {ApiError} from '@/shared/api/client'
-import {sharedCopy} from '@/shared/copy'
+import { type FormEvent, useEffect, useState } from 'react'
+import { ApiError } from '@/shared/api/client'
+import { sharedCopy } from '@/shared/copy'
 import {
   cancelTradeOrder,
   type FillPage,
@@ -10,19 +10,19 @@ import {
   placeTradeOrder,
   type TradingSnapshot,
 } from '../api'
-import {copy} from '../copy'
+import { copy } from '../copy'
 
 const text = copy
 const integers = new Intl.NumberFormat('en')
-const prices = new Intl.NumberFormat('en', {minimumFractionDigits: 2, maximumFractionDigits: 2})
-const times = new Intl.DateTimeFormat('en', {timeZone: 'America/New_York', timeStyle: 'medium'})
+const prices = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const times = new Intl.DateTimeFormat('en', { timeZone: 'America/New_York', timeStyle: 'medium' })
 
 function credits(decimal: string) {
   const [whole, fraction] = decimal.replace(/^-/, '').split('.')
   return `${decimal.startsWith('-') ? '−' : ''}${integers.format(BigInt(whole))}.${fraction.replace(/0+$/, '').padEnd(2, '0')}`
 }
 
-export function TradingPanel({date, marketLive}: { date: string; marketLive: boolean }) {
+export function TradingPanel({ date, marketLive }: { date: string; marketLive: boolean }) {
   const [snapshot, setSnapshot] = useState<TradingSnapshot>()
   const [unavailable, setUnavailable] = useState(false)
   const [side, setSide] = useState<OrderDraft['side']>('buy')
@@ -87,7 +87,7 @@ export function TradingPanel({date, marketLive}: { date: string; marketLive: boo
       side,
       kind,
       quantity,
-      ...(kind === 'limit' ? {limitPrice} : {}),
+      ...(kind === 'limit' ? { limitPrice } : {}),
     }
     setBusy(true)
     setError('')
@@ -302,8 +302,7 @@ export function TradingPanel({date, marketLive}: { date: string; marketLive: boo
                         {text.reasons[fill.reason]} ·{' '}
                         <time dateTime={fill.executedAt}>
                           {times.format(new Date(fill.executedAt))}
-                        </time>
-                        {' '}
+                        </time>{' '}
                         {sharedCopy.easternTime} · {sharedCopy.fee}: {credits(fill.fee)}{' '}
                         {sharedCopy.credits}
                       </small>

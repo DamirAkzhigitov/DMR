@@ -1,4 +1,4 @@
-import type {RouteObject} from 'react-router'
+import type { RouteObject } from 'react-router'
 
 export type NavItem = {
   to: string

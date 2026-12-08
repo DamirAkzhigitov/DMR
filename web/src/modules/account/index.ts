@@ -1,12 +1,12 @@
-import type {NavItem} from '@/shared/module'
-import {copy} from './copy'
+import type { NavItem } from '@/shared/module'
+import { copy } from './copy'
 import './module.css'
-import {invitePath, signInPath} from './paths'
-import {routes} from './routes'
+import { invitePath, signInPath } from './paths'
+import { routes } from './routes'
 
 const nav = [
-  {to: signInPath, label: copy.signIn, when: 'guest'},
-  {to: invitePath, label: copy.invite, primary: true, when: 'guest'},
+  { to: signInPath, label: copy.signIn, when: 'guest' },
+  { to: invitePath, label: copy.invite, primary: true, when: 'guest' },
 ] satisfies NavItem[]
 
 export const accountModule = {
@@ -15,5 +15,5 @@ export const accountModule = {
   nav,
 }
 
-export {accountAction, getSession} from './api'
-export type {Session} from './api'
+export { accountAction, getSession } from './api'
+export type { Session } from './api'

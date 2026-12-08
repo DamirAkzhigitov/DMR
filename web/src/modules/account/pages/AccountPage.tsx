@@ -1,12 +1,12 @@
-import {type FormEvent, useState} from 'react'
-import {Link, useLocation, useNavigate} from 'react-router'
-import {homePath} from '@/modules/dashboard/paths'
-import {sharedCopy} from '@/shared/copy'
-import {useSession} from '@/shared/session'
-import {accountAction, linkFields} from '../api'
-import {copy} from '../copy'
-import {resetRequestPath, signInPath} from '../paths'
-import type {Mode} from '../types'
+import { type FormEvent, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { homePath } from '@/modules/dashboard/paths'
+import { sharedCopy } from '@/shared/copy'
+import { useSession } from '@/shared/session'
+import { accountAction, linkFields } from '../api'
+import { copy } from '../copy'
+import { resetRequestPath, signInPath } from '../paths'
+import type { Mode } from '../types'
 
 const titles: Record<Mode, string> = {
   'sign-in': copy.signIn,
@@ -16,12 +16,12 @@ const titles: Record<Mode, string> = {
   reset: copy.reset,
 }
 
-export function AccountPage({mode}: { mode: Mode }) {
+export function AccountPage({ mode }: { mode: Mode }) {
   const location = useLocation()
-  const {hash} = location
+  const { hash } = location
   const state = location.state as unknown
   const navigate = useNavigate()
-  const {signIn} = useSession()
+  const { signIn } = useSession()
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [busy, setBusy] = useState(false)
@@ -44,10 +44,10 @@ export function AccountPage({mode}: { mode: Mode }) {
     setError('')
     setBusy(true)
     try {
-      const session = await accountAction(mode, {...fields, ...link})
+      const session = await accountAction(mode, { ...fields, ...link })
       if (mode === 'sign-in') {
         if (session) signIn(session)
-        await navigate(homePath, {replace: true})
+        await navigate(homePath, { replace: true })
       } else if (mode === 'join' || mode === 'reset') {
         await navigate(signInPath, {
           replace: true,
@@ -87,13 +87,13 @@ export function AccountPage({mode}: { mode: Mode }) {
           {emailRequired && (
             <label>
               {copy.email}
-              <input name="email" type="email" autoComplete="email" required maxLength={254}/>
+              <input name="email" type="email" autoComplete="email" required maxLength={254} />
             </label>
           )}
           {mode === 'join' && (
             <label>
               {copy.handle}
-              <input name="handle" autoComplete="nickname" pattern="[A-Za-z0-9_]{3,24}" required/>
+              <input name="handle" autoComplete="nickname" pattern="[A-Za-z0-9_]{3,24}" required />
             </label>
           )}
           {passwordRequired && (

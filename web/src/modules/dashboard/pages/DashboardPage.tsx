@@ -1,10 +1,10 @@
-import {useState} from 'react'
-import {TradingPanel} from '@/modules/trading'
-import {sharedCopy} from '@/shared/copy'
-import {useSession} from '@/shared/session'
-import {MarketChart} from '../components/MarketChart'
-import {copy, creditBalance} from '../copy'
-import {useReplay} from '../hooks/useReplay'
+import { useState } from 'react'
+import { TradingPanel } from '@/modules/trading'
+import { sharedCopy } from '@/shared/copy'
+import { useSession } from '@/shared/session'
+import { MarketChart } from '../components/MarketChart'
+import { copy, creditBalance } from '../copy'
+import { useReplay } from '../hooks/useReplay'
 
 const dateFormat = new Intl.DateTimeFormat('en', {
   timeZone: 'America/New_York',
@@ -25,8 +25,8 @@ const priceFormat = new Intl.NumberFormat('en', {
 })
 
 export function DashboardPage() {
-  const {player} = useSession()
-  const {replay, disconnected} = useReplay()
+  const { player } = useSession()
+  const { replay, disconnected } = useReplay()
   const [recent, setRecent] = useState(false)
   const badge = disconnected
     ? copy.reconnecting
@@ -87,8 +87,7 @@ export function DashboardPage() {
               <dd>
                 <time dateTime={new Date(releasedAt).toISOString()}>
                   {quoteTime.format(releasedAt)}
-                </time>
-                {' '}
+                </time>{' '}
                 {sharedCopy.easternTime}
               </dd>
             </dl>

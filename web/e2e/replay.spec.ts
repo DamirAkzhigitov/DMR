@@ -1,5 +1,5 @@
-import {expect, test} from '@playwright/test'
-import type {ReplayPage} from '@/modules/dashboard'
+import { expect, test } from '@playwright/test'
+import type { ReplayPage } from '@/modules/dashboard'
 
 const marketTicks = (url: URL) => url.pathname === '/api/v1/market/ticks/'
 

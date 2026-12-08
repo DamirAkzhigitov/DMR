@@ -1,10 +1,10 @@
-import {Link, NavLink} from 'react-router'
-import {useSession} from '@/shared/session'
-import {shellCopy} from './copy'
-import {AppRoutes, visibleNav} from './router'
+import { Link, NavLink } from 'react-router'
+import { useSession } from '@/shared/session'
+import { shellCopy } from './copy'
+import { AppRoutes, visibleNav } from './router'
 
 export function App() {
-  const {player, error, signOut} = useSession()
+  const { player, error, signOut } = useSession()
   const nav = visibleNav(player !== null)
 
   return (
@@ -49,7 +49,7 @@ export function App() {
             {error}
           </p>
         )}
-        <AppRoutes/>
+        <AppRoutes />
       </main>
       <footer className="shell">{shellCopy.disclaimer}</footer>
     </>

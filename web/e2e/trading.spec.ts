@@ -1,6 +1,6 @@
-import {expect, type Page, test} from '@playwright/test'
-import type {Session} from '@/shared/api/client'
-import type {TradeOrder, TradingSnapshot} from '@/modules/trading'
+import { expect, type Page, test } from '@playwright/test'
+import type { Session } from '@/shared/api/client'
+import type { TradeOrder, TradingSnapshot } from '@/modules/trading'
 
 const trading = '/api/v1/trading/2026-11-27/'
 const clock = 'http://127.0.0.1:8012/__playwright/clock/'

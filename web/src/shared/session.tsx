@@ -1,6 +1,6 @@
-import {createContext, type ReactNode, useContext, useEffect, useState} from 'react'
-import {accountAction, getSession, type Session} from '@/modules/account/api'
-import {sharedCopy} from './copy'
+import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
+import { accountAction, getSession, type Session } from '@/modules/account/api'
+import { sharedCopy } from './copy'
 
 type SessionState = {
   player: Session['player']
@@ -11,7 +11,7 @@ type SessionState = {
 
 const SessionContext = createContext<SessionState | null>(null)
 
-export function SessionProvider({children}: { children: ReactNode }) {
+export function SessionProvider({ children }: { children: ReactNode }) {
   const [player, setPlayer] = useState<Session['player']>(null)
   const [error, setError] = useState('')
 
@@ -46,7 +46,7 @@ export function SessionProvider({children}: { children: ReactNode }) {
   }
 
   return (
-    <SessionContext.Provider value={{player, error, signIn, signOut}}>
+    <SessionContext.Provider value={{ player, error, signIn, signOut }}>
       {children}
     </SessionContext.Provider>
   )
