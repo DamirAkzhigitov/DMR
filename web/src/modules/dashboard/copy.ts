@@ -1,15 +1,17 @@
+import { MarketStatus } from './types'
+
 export const copy = {
   eyebrow: 'SIMULATED TRADING',
   headline: 'One market. Same starting line.',
   intro:
     'Trade DMR with virtual credits. Everyone sees the same fictional market and starts each session with the same balance.',
   marketStatus: {
-    not_configured: 'No session configured',
-    scheduled: 'Scheduled',
-    live: 'Live replay',
-    closed: 'Market closed',
-    skipped: 'Session skipped',
-    calendar_unavailable: 'Calendar unavailable',
+    [MarketStatus.NotConfigured]: 'No session configured',
+    [MarketStatus.Scheduled]: 'Scheduled',
+    [MarketStatus.Live]: 'Live replay',
+    [MarketStatus.Closed]: 'Market closed',
+    [MarketStatus.Skipped]: 'Session skipped',
+    [MarketStatus.CalendarUnavailable]: 'Calendar unavailable',
   },
   loadingMarket: 'Checking market status…',
   reconnecting: 'Connection interrupted · retrying',

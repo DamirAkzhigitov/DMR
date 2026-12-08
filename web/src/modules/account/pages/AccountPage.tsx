@@ -6,15 +6,26 @@ import { useSession } from '@/shared/session'
 import { accountAction, linkFields } from '../api'
 import { copy } from '../copy'
 import { resetRequestPath, signInPath } from '../paths'
-import type { Mode } from '../types'
+import { EmailRequired, PasswordRequired, type Mode } from '../types'
 
 const titles: Record<Mode, string> = {
-  'sign-in': copy.signIn,
-  invite: copy.invite,
-  join: copy.join,
-  'reset-request': copy.resetRequest,
-  reset: copy.reset,
+  [EmailRequired.SignIn]: copy.signIn,
+  [EmailRequired.Invite]: copy.invite,
+  [PasswordRequired.Join]: copy.join,
+  [EmailRequired.ResetRequest]: copy.resetRequest,
+  [PasswordRequired.Reset]: copy.reset,
 }
+
+const emailRequiredModes: readonly Mode[] = [
+  EmailRequired.SignIn,
+  EmailRequired.Invite,
+  EmailRequired.ResetRequest,
+]
+const passwordRequiredModes: readonly Mode[] = [
+  PasswordRequired.SignIn,
+  PasswordRequired.Join,
+  PasswordRequired.Reset,
+]
 
 export function AccountPage({ mode }: { mode: Mode }) {
   const location = useLocation()
@@ -25,11 +36,15 @@ export function AccountPage({ mode }: { mode: Mode }) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [busy, setBusy] = useState(false)
-  const emailRequired = ['sign-in', 'invite', 'reset-request'].includes(mode)
-  const passwordRequired = ['sign-in', 'join', 'reset'].includes(mode)
+  const emailRequired = emailRequiredModes.includes(mode)
+  const passwordRequired = passwordRequiredModes.includes(mode)
   const link = linkFields(
     hash,
-    mode === 'join' ? ['token'] : mode === 'reset' ? ['uid', 'token'] : []
+    mode === PasswordRequired.Join
+      ? ['token']
+      : mode === PasswordRequired.Reset
+        ? ['uid', 'token']
+        : []
   )
   const missingLink = Object.values(link).some((value) => !value)
 
@@ -45,16 +60,16 @@ export function AccountPage({ mode }: { mode: Mode }) {
     setBusy(true)
     try {
       const session = await accountAction(mode, { ...fields, ...link })
-      if (mode === 'sign-in') {
+      if (mode === EmailRequired.SignIn) {
         if (session) signIn(session)
         await navigate(homePath, { replace: true })
-      } else if (mode === 'join' || mode === 'reset') {
+      } else if (mode === PasswordRequired.Join || mode === PasswordRequired.Reset) {
         await navigate(signInPath, {
           replace: true,
-          state: mode === 'join' ? copy.accountCreated : copy.passwordChanged,
+          state: mode === PasswordRequired.Join ? copy.accountCreated : copy.passwordChanged,
         })
       } else {
-        setSuccess(mode === 'invite' ? copy.invitationSent : copy.resetSent)
+        setSuccess(mode === EmailRequired.Invite ? copy.invitationSent : copy.resetSent)
       }
     } catch (reason) {
       setError(
@@ -68,7 +83,7 @@ export function AccountPage({ mode }: { mode: Mode }) {
   return (
     <section className="module-account panel form-panel">
       <h1>{titles[mode]}</h1>
-      {mode === 'sign-in' && typeof state === 'string' && <p role="status">{state}</p>}
+      {mode === EmailRequired.SignIn && typeof state === 'string' && <p role="status">{state}</p>}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -90,7 +105,7 @@ export function AccountPage({ mode }: { mode: Mode }) {
               <input name="email" type="email" autoComplete="email" required maxLength={254} />
             </label>
           )}
-          {mode === 'join' && (
+          {mode === PasswordRequired.Join && (
             <label>
               {copy.handle}
               <input name="handle" autoComplete="nickname" pattern="[A-Za-z0-9_]{3,24}" required />
@@ -98,11 +113,13 @@ export function AccountPage({ mode }: { mode: Mode }) {
           )}
           {passwordRequired && (
             <label>
-              {mode === 'sign-in' ? copy.password : copy.newPassword}
+              {mode === PasswordRequired.SignIn ? copy.password : copy.newPassword}
               <input
                 name="password"
                 type="password"
-                autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
+                autoComplete={
+                  mode === PasswordRequired.SignIn ? 'current-password' : 'new-password'
+                }
                 required
                 maxLength={128}
               />
@@ -113,7 +130,7 @@ export function AccountPage({ mode }: { mode: Mode }) {
           </button>
         </form>
       )}
-      {mode === 'sign-in' && (
+      {mode === EmailRequired.SignIn && (
         <Link className="form-link" to={resetRequestPath}>
           {copy.forgot}
         </Link>

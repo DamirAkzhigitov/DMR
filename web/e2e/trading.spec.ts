@@ -1,6 +1,12 @@
 import { expect, type Page, test } from '@playwright/test'
 import type { Session } from '@/shared/api/client'
-import type { TradeOrder, TradingSnapshot } from '@/modules/trading'
+import {
+  FillReason,
+  OrderKind,
+  OrderStatus,
+  type TradeOrder,
+  type TradingSnapshot,
+} from '@/modules/trading'
 
 const trading = '/api/v1/trading/2026-11-27/'
 const clock = 'http://127.0.0.1:8012/__playwright/clock/'
@@ -29,7 +35,7 @@ test('verified players trade privately, recover a lost response, and settle to a
 
     const other = await otherContext.newPage()
     await signIn(other, 'playwright_other')
-    await ticket.getByLabel('Order type').selectOption('limit')
+    await ticket.getByLabel('Order type').selectOption(OrderKind.Limit)
     await quantity.fill('0.501')
     await ticket.getByLabel('Limit price (credits)').fill('1.00')
     const accepted = page.waitForResponse(
@@ -65,7 +71,7 @@ test('verified players trade privately, recover a lost response, and settle to a
       },
       { times: 1 }
     )
-    await ticket.getByLabel('Order type').selectOption('market')
+    await ticket.getByLabel('Order type').selectOption(OrderKind.Market)
     await quantity.fill('1.001')
     await submit.click()
     const retry = ticket.getByRole('button', { name: 'Retry same order' })
@@ -74,7 +80,7 @@ test('verified players trade privately, recover a lost response, and settle to a
       (res) => res.url().endsWith(`${trading}orders/`) && res.status() === 200
     )
     await retry.click()
-    expect(((await (await replayed).json()) as TradeOrder).status).toBe('filled')
+    expect(((await (await replayed).json()) as TradeOrder).status).toBe(OrderStatus.Filled)
     await expect(ticket.getByText('Order filled.')).toBeVisible()
     await expect(ticket.getByText('Buy 1.001 DMR')).toHaveCount(1)
     await expect(other.getByText('No fills this session.')).toBeVisible()
@@ -87,8 +93,8 @@ test('verified players trade privately, recover a lost response, and settle to a
     expect(closed.position).toBe('0.000')
     expect(closed.result).toMatchObject({ playerFills: 1, automaticFills: 1 })
     expect(closed.fills.map(({ reason, fee }) => [reason, fee])).toEqual([
-      ['close', '1.00000'],
-      ['player', '1.00000'],
+      [FillReason.Close, '1.00000'],
+      [FillReason.Player, '1.00000'],
     ])
     await ticket.screenshot({ path: testInfo.outputPath('dmr-trading-settled.png') })
 

@@ -1,10 +1,17 @@
 import type { RouteObject } from 'react-router'
 
+export const NavWhen = {
+  Always: 'always',
+  Guest: 'guest',
+  Player: 'player',
+} as const
+export type NavWhen = (typeof NavWhen)[keyof typeof NavWhen]
+
 export type NavItem = {
   to: string
   label: string
   primary?: boolean
-  when: 'always' | 'guest' | 'player'
+  when: NavWhen
 }
 
 export type AppModule = {

@@ -1,5 +1,13 @@
-export type MarketStatus =
-  'not_configured' | 'scheduled' | 'live' | 'closed' | 'skipped' | 'calendar_unavailable'
+export const MarketStatus = {
+  NotConfigured: 'not_configured',
+  Scheduled: 'scheduled',
+  Live: 'live',
+  Closed: 'closed',
+  Skipped: 'skipped',
+  CalendarUnavailable: 'calendar_unavailable',
+} as const
+export type MarketStatus = (typeof MarketStatus)[keyof typeof MarketStatus]
+
 export type MarketSession = { date: string; opensAt: string; closesAt: string }
 export type Tick = { sequence: number; priceCents: number }
 export type ReplayPage = {

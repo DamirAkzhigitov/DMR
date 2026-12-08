@@ -1,13 +1,13 @@
 import { Link, Route, Routes } from 'react-router'
 import { modules } from '@/modules'
-import type { NavItem } from '@/shared/module'
+import { NavWhen, type NavItem } from '@/shared/module'
 import { shellCopy } from './copy'
 
 export function visibleNav(signedIn: boolean): NavItem[] {
   return modules.flatMap((module) =>
     (module.nav ?? []).filter((item) => {
-      if (item.when === 'always') return true
-      if (item.when === 'guest') return !signedIn
+      if (item.when === NavWhen.Always) return true
+      if (item.when === NavWhen.Guest) return !signedIn
       return signedIn
     })
   )

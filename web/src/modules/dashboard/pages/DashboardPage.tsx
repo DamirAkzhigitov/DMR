@@ -5,6 +5,7 @@ import { useSession } from '@/shared/session'
 import { MarketChart } from '../components/MarketChart'
 import { copy, creditBalance } from '../copy'
 import { useReplay } from '../hooks/useReplay'
+import { MarketStatus } from '../types'
 
 const dateFormat = new Intl.DateTimeFormat('en', {
   timeZone: 'America/New_York',
@@ -133,7 +134,7 @@ export function DashboardPage() {
         <TradingPanel
           key={`${player.handle}:${session.date}`}
           date={session.date}
-          marketLive={replay?.marketStatus === 'live'}
+          marketLive={replay?.marketStatus === MarketStatus.Live}
         />
       )}
     </div>

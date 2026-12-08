@@ -9,4 +9,12 @@ export const tradingModule = {
 }
 
 export { TradingPanel }
-export type { TradeOrder, TradingSnapshot } from './types'
+export {
+  FillReason,
+  OrderKind,
+  OrderSide,
+  OrderStatus,
+  SessionStatus,
+  type TradeOrder,
+  type TradingSnapshot,
+} from './types'

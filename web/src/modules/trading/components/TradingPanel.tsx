@@ -11,6 +11,7 @@ import {
   type TradingSnapshot,
 } from '../api'
 import { copy } from '../copy'
+import { OrderKind, OrderSide, OrderStatus, SessionStatus } from '../types'
 
 const text = copy
 const integers = new Intl.NumberFormat('en')
@@ -25,8 +26,8 @@ function credits(decimal: string) {
 export function TradingPanel({ date, marketLive }: { date: string; marketLive: boolean }) {
   const [snapshot, setSnapshot] = useState<TradingSnapshot>()
   const [unavailable, setUnavailable] = useState(false)
-  const [side, setSide] = useState<OrderDraft['side']>('buy')
-  const [kind, setKind] = useState<OrderDraft['kind']>('market')
+  const [side, setSide] = useState<OrderDraft['side']>(OrderSide.Buy)
+  const [kind, setKind] = useState<OrderDraft['kind']>(OrderKind.Market)
   const [quantity, setQuantity] = useState('')
   const [limitPrice, setLimitPrice] = useState('')
   const [pending, setPending] = useState<OrderDraft>()
@@ -51,7 +52,7 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
         if (controller.signal.aborted) return
         setSnapshot(state)
         setUnavailable(false)
-        again = state.status === 'live' || state.settling
+        again = state.status === SessionStatus.Live || state.settling
       } catch (failure) {
         if (controller.signal.aborted) return
         if (failure instanceof ApiError && [401, 403].includes(failure.status)) {
@@ -75,7 +76,7 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
     }
   }, [date, marketLive, refresh])
 
-  const live = marketLive && snapshot?.status === 'live' && !unavailable
+  const live = marketLive && snapshot?.status === SessionStatus.Live && !unavailable
   const cursor = older ? older.nextBefore : snapshot?.nextBefore
   const fills = older?.fills ?? snapshot?.fills ?? []
 
@@ -87,7 +88,7 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
       side,
       kind,
       quantity,
-      ...(kind === 'limit' ? { limitPrice } : {}),
+      ...(kind === OrderKind.Limit ? { limitPrice } : {}),
     }
     setBusy(true)
     setError('')
@@ -95,7 +96,7 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
     try {
       const result = await placeTradeOrder(date, order)
       setPending(undefined)
-      if (result.status !== 'rejected') setQuantity('')
+      if (result.status !== OrderStatus.Rejected) setQuantity('')
       setFeedback(text.outcomes[result.status])
     } catch (failure) {
       if (failure instanceof ApiError && failure.status < 500) {
@@ -187,20 +188,20 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
                   {text.side}
                   <select
                     value={side}
-                    onChange={(event) => setSide(event.target.value as OrderDraft['side'])}
+                    onChange={(event) => setSide(event.target.value as OrderSide)}
                   >
-                    <option value="buy">{text.sides.buy}</option>
-                    <option value="sell">{text.sides.sell}</option>
+                    <option value={OrderSide.Buy}>{text.sides[OrderSide.Buy]}</option>
+                    <option value={OrderSide.Sell}>{text.sides[OrderSide.Sell]}</option>
                   </select>
                 </label>
                 <label>
                   {text.kind}
                   <select
                     value={kind}
-                    onChange={(event) => setKind(event.target.value as OrderDraft['kind'])}
+                    onChange={(event) => setKind(event.target.value as OrderKind)}
                   >
-                    <option value="market">{text.kinds.market}</option>
-                    <option value="limit">{text.kinds.limit}</option>
+                    <option value={OrderKind.Market}>{text.kinds[OrderKind.Market]}</option>
+                    <option value={OrderKind.Limit}>{text.kinds[OrderKind.Limit]}</option>
                   </select>
                 </label>
                 <label>
@@ -214,7 +215,7 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
                     onChange={(event) => setQuantity(event.target.value)}
                   />
                 </label>
-                {kind === 'limit' && (
+                {kind === OrderKind.Limit && (
                   <label>
                     {text.price}
                     <input

@@ -1,3 +1,5 @@
+import { FillReason, OrderKind, OrderSide, OrderStatus } from './types'
+
 export const copy = {
   heading: 'Your trading account',
   loading: 'Loading your trading account…',
@@ -14,14 +16,14 @@ export const copy = {
   price: 'Limit price (credits)',
   rules:
     'Minimum size and increment: 0.001 shares. Each fill costs 1 credit, including automatic closes. Market orders use the current server price.',
-  sides: { buy: 'Buy', sell: 'Sell' },
-  kinds: { market: 'Market', limit: 'Limit' },
+  sides: { [OrderSide.Buy]: 'Buy', [OrderSide.Sell]: 'Sell' },
+  kinds: { [OrderKind.Market]: 'Market', [OrderKind.Limit]: 'Limit' },
   outcomes: {
-    open: 'Limit order is open.',
-    filled: 'Order filled.',
-    canceled: 'Order canceled.',
-    expired: 'Order expired.',
-    rejected: 'Order rejected. Check your cash, position, and existing open orders.',
+    [OrderStatus.Open]: 'Limit order is open.',
+    [OrderStatus.Filled]: 'Order filled.',
+    [OrderStatus.Canceled]: 'Order canceled.',
+    [OrderStatus.Expired]: 'Order expired.',
+    [OrderStatus.Rejected]: 'Order rejected. Check your cash, position, and existing open orders.',
   },
   notLive: 'Order entry is available during the live session only.',
   settling: 'Settlement in progress…',
@@ -33,9 +35,9 @@ export const copy = {
   older: 'Load earlier fills',
   latest: 'Return to latest fills',
   reasons: {
-    player: 'Player order',
-    margin: 'Automatic short buyback',
-    close: 'Automatic session close',
+    [FillReason.Player]: 'Player order',
+    [FillReason.Margin]: 'Automatic short buyback',
+    [FillReason.Close]: 'Automatic session close',
   },
   result: 'Final P&L',
   playerFills: 'Player fills',
