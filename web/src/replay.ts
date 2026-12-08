@@ -12,14 +12,18 @@ export function sampleHistory(ticks: Tick[]): Tick[] {
   let i = 0
   while (i < ticks.length && ticks[i].sequence < cutoff) {
     const first = ticks[i]
-    let low = first, high = first, end = first
+    let low = first,
+      high = first,
+      end = first
     const bound = (Math.floor(first.sequence / BUCKET_SECONDS) + 1) * BUCKET_SECONDS
     while (i < ticks.length && ticks[i].sequence < bound) {
       end = ticks[i++]
       if (end.priceCents < low.priceCents) low = end
       if (end.priceCents > high.priceCents) high = end
     }
-    sampled.push(...Array.from(new Set([first, low, high, end])).sort((a, b) => a.sequence - b.sequence))
+    sampled.push(
+      ...Array.from(new Set([first, low, high, end])).sort((a, b) => a.sequence - b.sequence)
+    )
   }
   return sampled.concat(ticks.slice(i))
 }

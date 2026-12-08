@@ -1,6 +1,7 @@
 type Player = { handle: string }
 export type Session = { player: Player | null; csrfToken: string }
-type MarketStatus = 'not_configured' | 'scheduled' | 'live' | 'closed' | 'skipped' | 'calendar_unavailable'
+type MarketStatus =
+  'not_configured' | 'scheduled' | 'live' | 'closed' | 'skipped' | 'calendar_unavailable'
 export type MarketSession = { date: string; opensAt: string; closesAt: string }
 export type Tick = { sequence: number; priceCents: number }
 export type ReplayPage = {
@@ -14,7 +15,12 @@ export type ReplayPage = {
 }
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number) { super(message) }
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message)
+  }
 }
 
 async function request<T>(path: string, options?: RequestInit, query = ''): Promise<T> {
@@ -41,9 +47,12 @@ export function readError(body: unknown): string {
 }
 
 export const getSession = (signal?: AbortSignal) => request<Session>('account/session', { signal })
-export const getReplay = (cursor: string | null, signal: AbortSignal) => request<ReplayPage>(
-  'market/ticks', { signal }, cursor === null ? '' : `?${new URLSearchParams({ cursor })}`,
-)
+export const getReplay = (cursor: string | null, signal: AbortSignal) =>
+  request<ReplayPage>(
+    'market/ticks',
+    { signal },
+    cursor === null ? '' : `?${new URLSearchParams({ cursor })}`
+  )
 
 async function postWithCsrf<T>(path: string, fields: object, signal?: AbortSignal) {
   const { csrfToken } = await getSession(signal)
@@ -98,7 +107,11 @@ export type TradingSnapshot = FillPage & {
 export const getTrading = (date: string, signal: AbortSignal) =>
   request<TradingSnapshot>(`trading/${date}`, { signal })
 export const getFills = (date: string, before: string) =>
-  request<FillPage>(`trading/${date}/fills`, { signal: AbortSignal.timeout(10_000) }, `?${new URLSearchParams({ before })}`)
+  request<FillPage>(
+    `trading/${date}/fills`,
+    { signal: AbortSignal.timeout(10_000) },
+    `?${new URLSearchParams({ before })}`
+  )
 export const placeTradeOrder = (date: string, order: OrderDraft) =>
   postWithCsrf<TradeOrder>(`trading/${date}/orders`, order, AbortSignal.timeout(10_000))
 export const cancelTradeOrder = (date: string, id: string) =>
@@ -108,12 +121,21 @@ export type Leaderboard = {
   date: string | null
   previousDate: string | null
   nextDate: string | null
-  entries: { rank: number; handle: string; netPnl: string; playerFills: number; automaticFills: number }[]
+  entries: {
+    rank: number
+    handle: string
+    netPnl: string
+    playerFills: number
+    automaticFills: number
+  }[]
 }
 
-export const getLeaderboard = (date: string | null, signal: AbortSignal) => request<Leaderboard>(
-  'leaderboard', { signal }, date === null ? '' : `?${new URLSearchParams({ date })}`,
-)
+export const getLeaderboard = (date: string | null, signal: AbortSignal) =>
+  request<Leaderboard>(
+    'leaderboard',
+    { signal },
+    date === null ? '' : `?${new URLSearchParams({ date })}`
+  )
 
 export type PlayerProfile = {
   handle: string

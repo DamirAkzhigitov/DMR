@@ -16,10 +16,16 @@ function App() {
   useEffect(() => {
     let mounted = true
     getSession().then(
-      (session) => { if (mounted) setPlayer(session.player) },
-      () => { if (mounted) setError(en.sessionFailed) },
+      (session) => {
+        if (mounted) setPlayer(session.player)
+      },
+      () => {
+        if (mounted) setError(en.sessionFailed)
+      }
     )
-    return () => { mounted = false }
+    return () => {
+      mounted = false
+    }
   }, [])
 
   function signedIn(session: Session) {
@@ -37,27 +43,80 @@ function App() {
     }
   }
 
-  return <>
-    <a className="skip-link" href="#content" onClick={(event) => { event.preventDefault(); document.getElementById("content")?.focus() }}>{en.skip}</a>
-    <header className="shell topbar">
-      <Link className="brand" to="/">{en.brand}</Link>
-      <nav aria-label="Main"><NavLink className="button" to="/leaderboard">{en.competition.leaderboard}</NavLink>{player ? <><span>{player.handle}</span><button className="button" onClick={() => void signOut()}>{en.signOut}</button></> : <>
-        <Link className="button" to="/sign-in">{en.signIn}</Link>
-        <Link className="button primary" to="/invite">{en.invite}</Link>
-      </>}</nav>
-    </header>
-    <main id="content" className="shell" tabIndex={-1}>
-      {error && <p className="error" role="alert">{error}</p>}
-      <Routes>
-        <Route path="/" element={<MarketHome playerHandle={player?.handle} />} />
-        <Route path="/leaderboard" element={<LeaderboardPage />} />
-        <Route path="/players/:handle" element={<PlayerProfilePage />} />
-        {modes.map((mode) => <Route key={mode} path={`/${mode}`} element={<AccountForm key={mode} mode={mode} onSignedIn={signedIn} />} />)}
-        <Route path="*" element={<section className="panel"><h1>{en.notFound}</h1><Link to="/">{en.home}</Link></section>} />
-      </Routes>
-    </main>
-    <footer className="shell">{en.disclaimer}</footer>
-  </>
+  return (
+    <>
+      <a
+        className="skip-link"
+        href="#content"
+        onClick={(event) => {
+          event.preventDefault()
+          document.getElementById('content')?.focus()
+        }}
+      >
+        {en.skip}
+      </a>
+      <header className="shell topbar">
+        <Link className="brand" to="/">
+          {en.brand}
+        </Link>
+        <nav aria-label="Main">
+          <NavLink className="button" to="/leaderboard">
+            {en.competition.leaderboard}
+          </NavLink>
+          {player ? (
+            <>
+              <span>{player.handle}</span>
+              <button className="button" onClick={() => void signOut()}>
+                {en.signOut}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link className="button" to="/sign-in">
+                {en.signIn}
+              </Link>
+              <Link className="button primary" to="/invite">
+                {en.invite}
+              </Link>
+            </>
+          )}
+        </nav>
+      </header>
+      <main id="content" className="shell" tabIndex={-1}>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <Routes>
+          <Route path="/" element={<MarketHome playerHandle={player?.handle} />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route path="/players/:handle" element={<PlayerProfilePage />} />
+          {modes.map((mode) => (
+            <Route
+              key={mode}
+              path={`/${mode}`}
+              element={<AccountForm key={mode} mode={mode} onSignedIn={signedIn} />}
+            />
+          ))}
+          <Route
+            path="*"
+            element={
+              <section className="panel">
+                <h1>{en.notFound}</h1>
+                <Link to="/">{en.home}</Link>
+              </section>
+            }
+          />
+        </Routes>
+      </main>
+      <footer className="shell">{en.disclaimer}</footer>
+    </>
+  )
 }
 
-createRoot(document.getElementById('root')!).render(<BrowserRouter><App /></BrowserRouter>)
+createRoot(document.getElementById('root')!).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+)

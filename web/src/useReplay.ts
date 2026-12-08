@@ -22,20 +22,31 @@ export function useReplay() {
         if (market.hasMore && (nextCursor === cursor || nextCursor === null)) throw new Error()
         cursor = nextCursor
         setReplay((previous) => {
-          const history = previous?.session?.date === market.session?.date ? previous?.points ?? [] : []
-          return { ...market, points: ticks.length ? sampleHistory(history.concat(ticks)) : history }
+          const history =
+            previous?.session?.date === market.session?.date ? (previous?.points ?? []) : []
+          return {
+            ...market,
+            points: ticks.length ? sampleHistory(history.concat(ticks)) : history,
+          }
         })
         setDisconnected(false)
         if (market.hasMore) delay = 0
       } catch {
         if (!controller.signal.aborted) setDisconnected(true)
       } finally {
-        if (!controller.signal.aborted) timer = window.setTimeout(poll, delay)
+        if (!controller.signal.aborted) {
+          timer = window.setTimeout(() => {
+            void poll()
+          }, delay)
+        }
       }
     }
 
     void poll()
-    return () => { controller.abort(); window.clearTimeout(timer) }
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
   }, [])
 
   return { replay, disconnected }

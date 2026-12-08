@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { minuteBars, sampleHistory } from './replay'
 
-const tape = (count: number) => Array.from({ length: count }, (_, sequence) => ({
-  sequence,
-  priceCents: sequence % 60 === 30 ? 11_000 : sequence % 60 === 54 ? 9_000 : 10_000,
-}))
+const tape = (count: number) =>
+  Array.from({ length: count }, (_, sequence) => ({
+    sequence,
+    priceCents: sequence % 60 === 30 ? 11_000 : sequence % 60 === 54 ? 9_000 : 10_000,
+  }))
 
 describe('chart history', () => {
   it('keeps every recent tick and the older bucket boundaries and extremes in order', () => {
@@ -14,7 +15,13 @@ describe('chart history', () => {
     expect(sampled.slice(0, 4)).toEqual([ticks[0], ticks[30], ticks[54], ticks[59]])
     expect(sampled.slice(4)).toEqual(ticks.slice(60))
     expect(minuteBars(sampled)).toEqual(minuteBars(ticks))
-    expect(minuteBars(sampled)[0]).toEqual({ sequence: 0, open: 100, high: 110, low: 90, close: 100 })
+    expect(minuteBars(sampled)[0]).toEqual({
+      sequence: 0,
+      open: 100,
+      high: 110,
+      low: 90,
+      close: 100,
+    })
   })
 
   it('uses bounded chart points and produces the same result page-by-page or all at once', () => {

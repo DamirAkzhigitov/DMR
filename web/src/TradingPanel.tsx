@@ -1,7 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import {
-  ApiError, cancelTradeOrder, getFills, getTrading, placeTradeOrder,
-  type FillPage, type OrderDraft, type TradingSnapshot,
+  ApiError,
+  cancelTradeOrder,
+  getFills,
+  getTrading,
+  placeTradeOrder,
+  type FillPage,
+  type OrderDraft,
+  type TradingSnapshot,
 } from './api'
 import { en } from './copy'
 
@@ -36,7 +42,10 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
     async function poll() {
       let again = true
       try {
-        const state = await getTrading(date, AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)]))
+        const state = await getTrading(
+          date,
+          AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)])
+        )
         if (controller.signal.aborted) return
         setSnapshot(state)
         setUnavailable(false)
@@ -49,11 +58,18 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
         }
         setUnavailable(true)
       } finally {
-        if (again && !controller.signal.aborted) timer = window.setTimeout(poll, 2000)
+        if (again && !controller.signal.aborted) {
+          timer = window.setTimeout(() => {
+            void poll()
+          }, 2000)
+        }
       }
     }
     void poll()
-    return () => { controller.abort(); window.clearTimeout(timer) }
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
   }, [date, marketLive, refresh])
 
   const live = marketLive && snapshot?.status === 'live' && !unavailable
@@ -64,7 +80,11 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
     event.preventDefault()
     if (busy || (!live && !pending)) return
     const order: OrderDraft = pending ?? {
-      requestId: crypto.randomUUID(), side, kind, quantity, ...(kind === 'limit' ? { limitPrice } : {}),
+      requestId: crypto.randomUUID(),
+      side,
+      kind,
+      quantity,
+      ...(kind === 'limit' ? { limitPrice } : {}),
     }
     setBusy(true)
     setError('')
@@ -109,7 +129,10 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
     setError('')
     try {
       const page = await getFills(date, cursor)
-      setOlder((previous) => ({ ...page, fills: [...(previous?.fills ?? snapshot.fills), ...page.fills] }))
+      setOlder((previous) => ({
+        ...page,
+        fills: [...(previous?.fills ?? snapshot.fills), ...page.fills],
+      }))
     } catch {
       setError(en.requestFailed)
     } finally {
@@ -117,58 +140,198 @@ export function TradingPanel({ date, marketLive }: { date: string; marketLive: b
     }
   }
 
-  return <section className="panel trading-panel" aria-labelledby="trading-heading">
-    <h2 id="trading-heading">{text.heading}</h2>
-    {unavailable && <p className="error" role="alert">{text.unavailable}</p>}
-    {!snapshot && !unavailable && <p>{text.loading}</p>}
-    {snapshot && <>
-      <dl className="metrics">
-        <div><dt>{text.cash}</dt><dd>{credits(snapshot.cash)} <small>{en.credits}</small></dd></div>
-        <div><dt>{text.position}</dt><dd>{snapshot.position}</dd></div>
-        <div><dt>{text.locked}</dt><dd>{credits(snapshot.lockedShortProceeds)} <small>{en.credits}</small></dd></div>
-      </dl>
-      <p className="replay-note" id="trading-rules">{text.rules}</p>
-      {!live && <p>{snapshot.settling ? text.settling : text.notLive}</p>}
-      {(live || pending || busy) && <form aria-describedby="trading-rules" onSubmit={(event) => void submit(event)}>
-        <fieldset disabled={!live || busy || Boolean(pending)}>
-          <label>{text.side}<select value={side} onChange={(event) => setSide(event.target.value as OrderDraft['side'])}>
-            <option value="buy">{text.sides.buy}</option><option value="sell">{text.sides.sell}</option>
-          </select></label>
-          <label>{text.kind}<select value={kind} onChange={(event) => setKind(event.target.value as OrderDraft['kind'])}>
-            <option value="market">{text.kinds.market}</option><option value="limit">{text.kinds.limit}</option>
-          </select></label>
-          <label>{text.quantity}<input inputMode="decimal" pattern="[0-9]{1,19}(\.[0-9]{1,3})?" maxLength={23} required value={quantity} onChange={(event) => setQuantity(event.target.value)} /></label>
-          {kind === 'limit' && <label>{text.price}<input inputMode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" maxLength={11} required value={limitPrice} onChange={(event) => setLimitPrice(event.target.value)} /></label>}
-        </fieldset>
-        <button className="button primary" disabled={busy || (!live && !pending)}>{busy ? en.working : pending ? text.retry : text.place}</button>
-      </form>}
-      {error && <p className="error" role="alert">{error}</p>}
-      <p className="trade-feedback" role="status">{feedback}</p>
-      {snapshot.result && <dl className="metrics">
-        <div><dt>{text.result}</dt><dd>{credits(snapshot.result.pnl)} <small>{en.credits}</small></dd></div>
-        <div><dt>{text.playerFills}</dt><dd>{snapshot.result.playerFills}</dd></div>
-        <div><dt>{text.automaticFills}</dt><dd>{snapshot.result.automaticFills}</dd></div>
-      </dl>}
-      <div className="trade-activity">
-        <div>
-          <h3>{text.openOrders}</h3>
-          {snapshot.openOrders.length ? <ul className="trade-list">{snapshot.openOrders.map((order) => <li key={order.id}>
-            <span>{text.sides[order.side]} {order.quantity} DMR · {prices.format(order.limitPriceCents! / 100)} {en.credits}</span>
-            <button type="button" className="button" aria-label={`${text.cancel} ${order.id}`} disabled={!live || busy} onClick={() => void cancel(order.id)}>{text.cancel}</button>
-          </li>)}</ul> : <p>{text.noOrders}</p>}
-        </div>
-        <div>
-          <h3>{text.fills}</h3>
-          {fills.length ? <ul className="trade-list">{fills.map((fill) => <li key={fill.id}>
-            <span><strong>{text.sides[fill.side]} {fill.quantity} DMR</strong> · {prices.format(fill.priceCents / 100)} {en.credits}</span>
-            <small>{text.reasons[fill.reason]} · <time dateTime={fill.executedAt}>{times.format(new Date(fill.executedAt))}</time> {en.easternTime} · {en.fee}: {credits(fill.fee)} {en.credits}</small>
-          </li>)}</ul> : <p>{text.noFills}</p>}
-          {(older || cursor) && <div className="chart-modes">
-            {cursor && <button type="button" className="button" disabled={loadingOlder} onClick={() => void loadEarlier()}>{text.older}</button>}
-            {older && <button type="button" className="button" disabled={loadingOlder} onClick={() => setOlder(undefined)}>{text.latest}</button>}
-          </div>}
-        </div>
-      </div>
-    </>}
-  </section>
+  return (
+    <section className="panel trading-panel" aria-labelledby="trading-heading">
+      <h2 id="trading-heading">{text.heading}</h2>
+      {unavailable && (
+        <p className="error" role="alert">
+          {text.unavailable}
+        </p>
+      )}
+      {!snapshot && !unavailable && <p>{text.loading}</p>}
+      {snapshot && (
+        <>
+          <dl className="metrics">
+            <div>
+              <dt>{text.cash}</dt>
+              <dd>
+                {credits(snapshot.cash)} <small>{en.credits}</small>
+              </dd>
+            </div>
+            <div>
+              <dt>{text.position}</dt>
+              <dd>{snapshot.position}</dd>
+            </div>
+            <div>
+              <dt>{text.locked}</dt>
+              <dd>
+                {credits(snapshot.lockedShortProceeds)} <small>{en.credits}</small>
+              </dd>
+            </div>
+          </dl>
+          <p className="replay-note" id="trading-rules">
+            {text.rules}
+          </p>
+          {!live && <p>{snapshot.settling ? text.settling : text.notLive}</p>}
+          {(live || pending || busy) && (
+            <form aria-describedby="trading-rules" onSubmit={(event) => void submit(event)}>
+              <fieldset disabled={!live || busy || Boolean(pending)}>
+                <label>
+                  {text.side}
+                  <select
+                    value={side}
+                    onChange={(event) => setSide(event.target.value as OrderDraft['side'])}
+                  >
+                    <option value="buy">{text.sides.buy}</option>
+                    <option value="sell">{text.sides.sell}</option>
+                  </select>
+                </label>
+                <label>
+                  {text.kind}
+                  <select
+                    value={kind}
+                    onChange={(event) => setKind(event.target.value as OrderDraft['kind'])}
+                  >
+                    <option value="market">{text.kinds.market}</option>
+                    <option value="limit">{text.kinds.limit}</option>
+                  </select>
+                </label>
+                <label>
+                  {text.quantity}
+                  <input
+                    inputMode="decimal"
+                    pattern="[0-9]{1,19}(\.[0-9]{1,3})?"
+                    maxLength={23}
+                    required
+                    value={quantity}
+                    onChange={(event) => setQuantity(event.target.value)}
+                  />
+                </label>
+                {kind === 'limit' && (
+                  <label>
+                    {text.price}
+                    <input
+                      inputMode="decimal"
+                      pattern="[0-9]{1,8}(\.[0-9]{1,2})?"
+                      maxLength={11}
+                      required
+                      value={limitPrice}
+                      onChange={(event) => setLimitPrice(event.target.value)}
+                    />
+                  </label>
+                )}
+              </fieldset>
+              <button className="button primary" disabled={busy || (!live && !pending)}>
+                {busy ? en.working : pending ? text.retry : text.place}
+              </button>
+            </form>
+          )}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <p className="trade-feedback" role="status">
+            {feedback}
+          </p>
+          {snapshot.result && (
+            <dl className="metrics">
+              <div>
+                <dt>{text.result}</dt>
+                <dd>
+                  {credits(snapshot.result.pnl)} <small>{en.credits}</small>
+                </dd>
+              </div>
+              <div>
+                <dt>{text.playerFills}</dt>
+                <dd>{snapshot.result.playerFills}</dd>
+              </div>
+              <div>
+                <dt>{text.automaticFills}</dt>
+                <dd>{snapshot.result.automaticFills}</dd>
+              </div>
+            </dl>
+          )}
+          <div className="trade-activity">
+            <div>
+              <h3>{text.openOrders}</h3>
+              {snapshot.openOrders.length ? (
+                <ul className="trade-list">
+                  {snapshot.openOrders.map((order) => (
+                    <li key={order.id}>
+                      <span>
+                        {text.sides[order.side]} {order.quantity} DMR ·{' '}
+                        {prices.format(order.limitPriceCents! / 100)} {en.credits}
+                      </span>
+                      <button
+                        type="button"
+                        className="button"
+                        aria-label={`${text.cancel} ${order.id}`}
+                        disabled={!live || busy}
+                        onClick={() => void cancel(order.id)}
+                      >
+                        {text.cancel}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{text.noOrders}</p>
+              )}
+            </div>
+            <div>
+              <h3>{text.fills}</h3>
+              {fills.length ? (
+                <ul className="trade-list">
+                  {fills.map((fill) => (
+                    <li key={fill.id}>
+                      <span>
+                        <strong>
+                          {text.sides[fill.side]} {fill.quantity} DMR
+                        </strong>{' '}
+                        · {prices.format(fill.priceCents / 100)} {en.credits}
+                      </span>
+                      <small>
+                        {text.reasons[fill.reason]} ·{' '}
+                        <time dateTime={fill.executedAt}>
+                          {times.format(new Date(fill.executedAt))}
+                        </time>{' '}
+                        {en.easternTime} · {en.fee}: {credits(fill.fee)} {en.credits}
+                      </small>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{text.noFills}</p>
+              )}
+              {(older || cursor) && (
+                <div className="chart-modes">
+                  {cursor && (
+                    <button
+                      type="button"
+                      className="button"
+                      disabled={loadingOlder}
+                      onClick={() => void loadEarlier()}
+                    >
+                      {text.older}
+                    </button>
+                  )}
+                  {older && (
+                    <button
+                      type="button"
+                      className="button"
+                      disabled={loadingOlder}
+                      onClick={() => setOlder(undefined)}
+                    >
+                      {text.latest}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  )
 }

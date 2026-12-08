@@ -31,7 +31,9 @@ jobs:
       - working-directory: web
         run: |
           npm exec --yes --package=npm@11.21.3 -- npm ci
-          npm exec --yes --package=npm@11.21.3 -- npm run lint
+          npm exec --yes --package=npm@11.21.3 -- npm run format:check
+          npm exec --yes --package=npm@11.21.3 -- npm run lint:check
+          npm exec --yes --package=npm@11.21.3 -- npm run type:check
           npm exec --yes --package=npm@11.21.3 -- npm test
           npm exec --yes --package=npm@11.21.3 -- npm run build
           npm exec --yes --package=npm@11.21.3 -- npm exec -- playwright install --with-deps chromium

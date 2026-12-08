@@ -6,7 +6,8 @@ export const en = {
   invite: 'Request invite',
   eyebrow: 'SIMULATED TRADING',
   headline: 'One market. Same starting line.',
-  intro: 'Trade DMR with virtual credits. Everyone sees the same fictional market and starts each session with the same balance.',
+  intro:
+    'Trade DMR with virtual credits. Everyone sees the same fictional market and starts each session with the same balance.',
   marketStatus: {
     not_configured: 'No session configured',
     scheduled: 'Scheduled',
@@ -21,8 +22,10 @@ export const en = {
   chartHeading: 'DMR price replay',
   chartLabel: 'Chart of released DMR prices in virtual credits',
   chartEmpty: 'Prices appear when an approved session opens.',
-  chartDetail: 'Each candle shows the opening, high, low, and closing price for one minute. Times shown in New York.',
-  recentChartDetail: 'Every released tick from the last five minutes is shown. Times shown in New York.',
+  chartDetail:
+    'Each candle shows the opening, high, low, and closing price for one minute. Times shown in New York.',
+  recentChartDetail:
+    'Every released tick from the last five minutes is shown. Times shown in New York.',
   chartRange: 'Chart time range',
   fullSession: 'Full session',
   lastFiveMinutes: 'Last 5 minutes',
@@ -30,7 +33,8 @@ export const en = {
   chartCredit: 'TradingView Lightweight Charts™',
   chartCopyright: 'Copyright © 2025 TradingView, Inc.',
   easternTime: 'New York time',
-  marketHours: 'Hours: 4:00 a.m.–8:00 p.m. New York time on regular trading days; 5:00 p.m. on early-close days.',
+  marketHours:
+    'Hours: 4:00 a.m.–8:00 p.m. New York time on regular trading days; 5:00 p.m. on early-close days.',
   fitChart: 'Fit chart to data',
   starting: 'Starting balance',
   cadence: 'Tick interval',
@@ -59,7 +63,8 @@ export const en = {
   skip: 'Skip to content',
   competition: {
     leaderboard: 'Daily leaderboard',
-    leaderboardIntro: 'Final results by New York session date. Net P&L includes fees. At least one fill is required to rank.',
+    leaderboardIntro:
+      'Final results by New York session date. Net P&L includes fees. At least one fill is required to rank.',
     sessionDate: 'New York session date',
     viewDate: 'View results',
     navigation: 'Result dates',
@@ -77,7 +82,8 @@ export const en = {
     player: 'Player',
     netPnl: 'Net P&L',
     profile: 'Public player profile',
-    profileIntro: 'Lifetime stats cover finalized, non-voided sessions with at least one fill. Gross gains and losses are totals from winning and losing days, after fees.',
+    profileIntro:
+      'Lifetime stats cover finalized, non-voided sessions with at least one fill. Gross gains and losses are totals from winning and losing days, after fees.',
     profileNotFound: 'Player not found.',
     daysPlayed: 'Days played',
     winningDays: 'Winning days',
@@ -101,12 +107,16 @@ export const en = {
     kind: 'Order type',
     quantity: 'Quantity (shares)',
     price: 'Limit price (credits)',
-    rules: 'Minimum size and increment: 0.001 shares. Each fill costs 1 credit, including automatic closes. Market orders use the current server price.',
+    rules:
+      'Minimum size and increment: 0.001 shares. Each fill costs 1 credit, including automatic closes. Market orders use the current server price.',
     sides: { buy: 'Buy', sell: 'Sell' },
     kinds: { market: 'Market', limit: 'Limit' },
     outcomes: {
-      open: 'Limit order is open.', filled: 'Order filled.', canceled: 'Order canceled.',
-      expired: 'Order expired.', rejected: 'Order rejected. Check your cash, position, and existing open orders.',
+      open: 'Limit order is open.',
+      filled: 'Order filled.',
+      canceled: 'Order canceled.',
+      expired: 'Order expired.',
+      rejected: 'Order rejected. Check your cash, position, and existing open orders.',
     },
     notLive: 'Order entry is available during the live session only.',
     settling: 'Settlement in progress…',
@@ -117,7 +127,11 @@ export const en = {
     noFills: 'No fills this session.',
     older: 'Load earlier fills',
     latest: 'Return to latest fills',
-    reasons: { player: 'Player order', margin: 'Automatic short buyback', close: 'Automatic session close' },
+    reasons: {
+      player: 'Player order',
+      margin: 'Automatic short buyback',
+      close: 'Automatic session close',
+    },
     result: 'Final P&L',
     playerFills: 'Player fills',
     automaticFills: 'Automatic fills',
