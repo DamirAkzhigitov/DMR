@@ -1,0 +1,5 @@
+export const signInPath = '/sign-in'
+export const invitePath = '/invite'
+export const joinPath = '/join'
+export const resetRequestPath = '/reset-request'
+export const resetPath = '/reset'

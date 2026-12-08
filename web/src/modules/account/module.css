@@ -1,0 +1,13 @@
+.module-account.form-panel {
+  max-width: 35rem;
+  margin-inline: auto;
+}
+
+.module-account.form-panel h1 {
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+}
+
+.module-account .form-link {
+  display: inline-block;
+  margin-top: 1.1rem;
+}

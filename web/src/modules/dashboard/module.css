@@ -1,0 +1,60 @@
+.module-dashboard .ticker {
+  font-size: 1.2rem;
+  font-family: ui-monospace, monospace;
+  color: var(--accent);
+  margin: 2.5rem 0 0.4rem;
+}
+
+.module-dashboard .replay-panel {
+  margin-top: 1rem;
+}
+
+.module-dashboard .replay-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.module-dashboard .replay-header h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 2rem);
+}
+
+.module-dashboard .quote {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.module-dashboard .quote dd {
+  margin: 0.2rem 0;
+}
+
+.module-dashboard .quote strong {
+  font-size: 1.55rem;
+  color: var(--accent);
+}
+
+.module-dashboard .price-chart,
+.module-dashboard .chart-empty {
+  background: #101b26;
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  margin: 1rem 0;
+}
+
+.module-dashboard .price-chart {
+  width: 100%;
+  height: clamp(15rem, 48vw, 24rem);
+  overflow: hidden;
+}
+
+.module-dashboard .chart-empty {
+  display: grid;
+  min-height: 12rem;
+  place-items: center;
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--muted);
+}

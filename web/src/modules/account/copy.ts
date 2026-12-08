@@ -1,0 +1,17 @@
+export const copy = {
+  signIn: 'Sign in',
+  invite: 'Request invite',
+  handle: 'Public handle',
+  email: 'Email',
+  password: 'Password',
+  newPassword: 'New password',
+  forgot: 'Forgot password?',
+  join: 'Finish registration',
+  resetRequest: 'Request a password reset',
+  reset: 'Reset password',
+  invitationSent: 'If the address is eligible, an invitation link has been sent.',
+  resetSent: 'If the account is eligible, a reset link has been sent.',
+  accountCreated: 'Your account is ready. Sign in to continue.',
+  passwordChanged: 'Password updated. Sign in with the new password.',
+  missingLink: 'Open the link from your email to continue.',
+} as const

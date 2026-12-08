@@ -1,0 +1,4 @@
+.module-profile .profile-handle,
+.module-profile .profile-metrics dd {
+  overflow-wrap: anywhere;
+}

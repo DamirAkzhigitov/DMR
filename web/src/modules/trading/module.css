@@ -1,0 +1,49 @@
+.module-trading.trading-panel {
+  margin-top: 1rem;
+}
+
+.module-trading h2 {
+  margin: 0;
+}
+
+.module-trading fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
+
+.module-trading .trade-activity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: clamp(0.75rem, 4vw, 2rem);
+  margin-top: 1rem;
+}
+
+.module-trading .trade-list {
+  padding: 0;
+  list-style: none;
+}
+
+.module-trading .trade-list li {
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--edge);
+  display: grid;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.module-trading .trade-list li > .button {
+  justify-self: start;
+}
+
+.module-trading .trade-list small {
+  color: var(--muted);
+}
+
+.module-trading .trade-feedback:empty {
+  margin: 0;
+}

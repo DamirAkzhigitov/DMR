@@ -1,0 +1,23 @@
+export const copy = {
+  leaderboard: 'Daily leaderboard',
+  leaderboardIntro:
+    'Final results by New York session date. Net P&L includes fees. At least one fill is required to rank.',
+  sessionDate: 'New York session date',
+  viewDate: 'View results',
+  navigation: 'Result dates',
+  previous: 'Previous session',
+  next: 'Next session',
+  latest: 'Latest results',
+  loading: 'Loading results…',
+  unavailableDate: 'No finalized results are available for this date.',
+  invalidDate: 'Choose a valid session date.',
+  loadFailed: 'Results could not be loaded. Refresh to try again.',
+  noResults: 'No finalized results have been published yet.',
+  noPlayers: 'No players qualified for this session.',
+  standings: 'Final standings',
+  rank: 'Rank',
+  player: 'Player',
+  netPnl: 'Net P&L',
+  playerFills: 'Player fills',
+  automaticFills: 'Automatic fills',
+} as const
