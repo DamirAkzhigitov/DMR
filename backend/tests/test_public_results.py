@@ -215,6 +215,8 @@ def test_public_endpoints_return_only_allowlisted_fields_even_with_real_private_
     finish(completed)
     live = make_session("2026-12-07", first_price=10_011).market_session
     monkeypatch.setattr("trading.engine.timezone.now", lambda: live.opens_at)
+    seller = make_player("Liquidity")
+    submit_order(seller.pk, live.date, OrderRequest(uuid4(), "sell", "limit", 1001, 10_011))
     submit_order(player.pk, live.date, OrderRequest(uuid4(), "buy", "market", 1001))
     submit_order(player.pk, live.date, OrderRequest(uuid4(), "buy", "limit", 777, 9000))
 

@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 
 STARTING_UNITS = 1_000_000_000
 FEE_UNITS = 100_000
@@ -16,6 +16,7 @@ class TradingSession(models.Model):
     ruleset = models.CharField(max_length=32, default=RULESET)
     finalized_at = models.DateTimeField(null=True)
     voided_at = models.DateTimeField(null=True, blank=True)
+    last_trade_price_cents = models.PositiveIntegerField(null=True, blank=True)
 
 
 class DailyAccount(models.Model):
@@ -59,6 +60,7 @@ class Order(models.Model):
     side = models.CharField(max_length=4, choices=Side.choices)
     kind = models.CharField(max_length=6, choices=Kind.choices)
     quantity_millis = models.PositiveBigIntegerField()
+    remaining_millis = models.PositiveBigIntegerField(default=0)
     limit_price_cents = models.PositiveIntegerField(null=True)
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.OPEN)
     accepted_at = models.DateTimeField()
@@ -71,6 +73,10 @@ class Order(models.Model):
             models.UniqueConstraint(fields=("account", "request_id"), name="trading_request_key"),
             models.CheckConstraint(
                 condition=Q(quantity_millis__gt=0), name="trading_order_quantity"
+            ),
+            models.CheckConstraint(
+                condition=Q(remaining_millis__lte=F("quantity_millis")),
+                name="trading_order_remaining",
             ),
             models.CheckConstraint(
                 condition=Q(kind="market", limit_price_cents__isnull=True)
@@ -92,8 +98,8 @@ class Fill(models.Model):
         CLOSE = "close", "Session close"
 
     account = models.ForeignKey(DailyAccount, on_delete=models.CASCADE, related_name="fills")
-    order = models.OneToOneField(Order, on_delete=models.CASCADE, null=True, related_name="fill")
-    tick = models.ForeignKey("market.Tick", on_delete=models.PROTECT)
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, null=True, related_name="fills")
+    tick = models.ForeignKey("market.Tick", on_delete=models.PROTECT, null=True, blank=True)
     price_cents = models.PositiveIntegerField()
     quantity_millis = models.PositiveBigIntegerField()
     side = models.CharField(max_length=4, choices=Order.Side.choices)

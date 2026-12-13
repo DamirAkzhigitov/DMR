@@ -101,7 +101,7 @@ def fill_page(account, before=None):
                 "priceCents": fill.price_cents,
                 "fee": fixed(fill.fee_units, 5),
                 "reason": fill.reason,
-                "tickSequence": fill.tick.sequence,
+                "tickSequence": None if fill.tick_id is None else fill.tick.sequence,
                 "executedAt": fill.executed_at,
             }
             for fill in fills[:FILL_PAGE_SIZE]

@@ -64,8 +64,8 @@ def check(day=None, **options):
     return json.loads(stdout.getvalue())
 
 
-def order(player, session, limit=None):
-    request = OrderRequest(uuid4(), "buy", "limit" if limit else "market", 1000, limit)
+def order(player, session, limit=None, *, side="buy", quantity=1000):
+    request = OrderRequest(uuid4(), side, "limit" if limit else "market", quantity, limit)
     return submit_order(player.pk, session.date, request)[0]
 
 
@@ -120,6 +120,7 @@ def test_session_outage_rehearsal(clock, monkeypatch):
     interrupted = tape("2026-12-01", clock, monkeypatch)
     following = tape("2026-12-02", clock, monkeypatch)
     player = User.objects.create_user("rehearsal@example.test", "Rehearsal", is_verified=True)
+    liquidity = User.objects.create_user("liquidity@example.test", "Liquidity", is_verified=True)
     guest = APIClient()
     profile_url = "/api/v1/players/Rehearsal/"
 
@@ -127,7 +128,8 @@ def test_session_outage_rehearsal(clock, monkeypatch):
     assert check()["session"]["status"] == "scheduled"
     assert check()["worker"]["status"] == "no_heartbeat"
     clock(early.opens_at)
-    order(player, early)
+    order(liquidity, early, limit=10000, side="sell")
+    assert order(player, early).status == Order.Status.FILLED
     clock(early.closes_at - SECOND)
     pass_at(early.closes_at - SECOND)
     assert check()["session"]["matching_lag_ticks"] == 0  # idle long, not worker backlog
@@ -156,13 +158,16 @@ def test_session_outage_rehearsal(clock, monkeypatch):
     assert not TradingSession.objects.filter(market_session=draft).exists()
 
     clock(interrupted.opens_at)
-    first = order(player, interrupted, limit=9994)  # crosses on tick 1
-    second = order(player, interrupted, limit=9989)  # crosses on tick 4
-    pending = order(player, interrupted, limit=1)  # never crosses
+    final = interrupted.ticks.get(sequence=57_599).price_cents
+    entry = final - 500
+    assert entry > 1
+    first = order(player, interrupted, limit=entry)
+    second = order(player, interrupted, limit=entry)
+    pending = order(player, interrupted, limit=1)  # below the book; nothing trades with it
     first_pass = interrupted.opens_at + SECOND
     with worker_at(first_pass) as worker:
         wait_for_pass(worker, first_pass)
-        assert Fill.objects.filter(account=first.account).count() == 1
+        assert Fill.objects.filter(account=first.account).count() == 0
         worker.terminate()
         assert worker.wait(timeout=10) < 0
 
@@ -174,6 +179,9 @@ def test_session_outage_rehearsal(clock, monkeypatch):
     assert report["session"]["matching_lag_ticks"] == 11
     assert second.account.orders.get(pk=second.pk).status == Order.Status.OPEN
 
+    clock(interrupted.opens_at + 13 * SECOND)
+    order(liquidity, interrupted, limit=entry, side="sell")
+    order(liquidity, interrupted, limit=entry, side="sell")
     clock(interrupted.closes_at)
     report = check(max_heartbeat_age=5)
     assert report["session"]["date"] == "2026-12-01"  # already December 2 in UTC
@@ -187,7 +195,10 @@ def test_session_outage_rehearsal(clock, monkeypatch):
     assert report["worker"]["status"] == "recent"
     assert report["session"]["status"] == "finalized"
     account = first.account
-    assert (account.fills.count(), first.fill.tick.sequence, second.fill.tick.sequence) == (3, 1, 4)
+    prints = list(account.fills.filter(reason=Fill.Reason.PLAYER).order_by("pk"))
+    assert account.fills.count() == 3
+    assert [fill.order_id for fill in prints] == [first.pk, second.pk]
+    assert prints[0].tick_id is prints[1].tick_id is None
     assert account.fills.get(reason=Fill.Reason.CLOSE).tick.sequence == 57_599
     pending.refresh_from_db()
     account.refresh_from_db()

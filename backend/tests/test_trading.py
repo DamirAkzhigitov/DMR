@@ -61,11 +61,14 @@ def place(player, tape, side="buy", quantity=1000, limit=None):
 def test_fractional_market_limit_close_and_next_day_reset(clock):
     tape = make_tape([10001, 11003])
     player = make_player()
-    # Immediately marketable: execute at the current tick, not the submitted limit.
+    place(make_player("seller"), tape, side="sell", quantity=1001, limit=10001)
+    # The resting sell is the maker, so the print uses its limit rather than the tape.
     order = place(player, tape, quantity=1001, limit=10500)
     assert order.status == Order.Status.FILLED
-    assert order.fill.price_cents == 10001 and order.fill.tick.sequence == 0
-    assert order.fill.quantity_millis == 1001 and order.fill.fee_units == 100_000
+    assert order.remaining_millis == 0
+    fill = order.fills.get()
+    assert fill.price_cents == 10001 and fill.tick is None
+    assert fill.quantity_millis == 1001 and fill.fee_units == 100_000
     account = DailyAccount.objects.get(player=player)
     assert account.cash_units == STARTING_UNITS - 1001 * 10001 - 100_000
     pending = place(player, tape, limit=9500)
@@ -109,30 +112,40 @@ def test_fractional_market_limit_close_and_next_day_reset(clock):
 
 
 @pytest.mark.django_db
-def test_late_cancellation_uses_first_eligible_tick_and_worker_resumes(clock):
+def test_book_priority_cancel_and_no_tape_fill(clock):
     tape = make_tape([10000, 9700, 9600, 12000, 7000])
-    player = make_player()
-    late_buy = place(player, tape, limit=9800)
-    early_cancel = place(player, tape, limit=9800)
-    sell = place(player, tape, side="sell", limit=11500)
-    assert cancel_order(player.pk, tape.date, early_cancel.pk).status == Order.Status.CANCELED
-    run_pass(OPEN)  # No future tick may execute an order.
+    early = make_player("early")
+    later = make_player("later")
+    buyer = make_player("buyer")
+    first = place(early, tape, side="sell", quantity=1000, limit=9800)
+    clock(OPEN + SECOND)
+    second = place(later, tape, side="sell", quantity=1000, limit=9800)
+    canceled = place(early, tape, side="sell", quantity=1000, limit=9700)
+    assert cancel_order(early.pk, tape.date, canceled.pk).status == Order.Status.CANCELED
+    clock(OPEN + 4 * SECOND)
+    run_pass(OPEN + 4 * SECOND)  # Resting orders are not filled against the tape.
     assert not Fill.objects.exists()
-    clock(OPEN + 2 * SECOND)
-    assert cancel_order(player.pk, tape.date, late_buy.pk).status == Order.Status.FILLED
-    buy_fill = Fill.objects.get(order=late_buy)
-    assert (buy_fill.price_cents, buy_fill.tick.sequence, buy_fill.executed_at) == (
-        9700,
-        1,
-        OPEN + SECOND,
-    )
-    assert DailyAccount.objects.get(player=player).processed_sequence == 2
-    run_pass(OPEN + 4 * SECOND)
-    run_pass(OPEN + 4 * SECOND)
-    sell_fill = Fill.objects.get(order=sell)
-    assert (sell_fill.price_cents, sell_fill.tick.sequence) == (12000, 3)
-    assert Fill.objects.count() == 2
-    assert not Fill.objects.filter(order=early_cancel).exists()
+    assert place(buyer, tape, quantity=5000).status == Order.Status.REJECTED
+    assert not Fill.objects.exists()
+    partial = place(buyer, tape, quantity=400)
+    first.refresh_from_db()
+    second.refresh_from_db()
+    assert partial.status == Order.Status.FILLED and partial.remaining_millis == 0
+    assert first.status == Order.Status.OPEN and first.remaining_millis == 600
+    assert second.status == Order.Status.OPEN and second.remaining_millis == 1000
+    assert (partial.fills.get().price_cents, partial.fills.get().tick_id) == (9800, None)
+    behind = place(later, tape, side="sell", quantity=2000, limit=9800)
+    clearing = place(make_player("taker"), tape, quantity=1600)
+    first.refresh_from_db()
+    second.refresh_from_db()
+    behind.refresh_from_db()
+    assert clearing.status == first.status == second.status == Order.Status.FILLED
+    assert behind.status == Order.Status.OPEN and behind.remaining_millis == 2000
+    assert cancel_order(later.pk, tape.date, behind.pk).status == Order.Status.CANCELED
+    assert place(make_player("after"), tape, quantity=500).status == Order.Status.REJECTED
+    assert not Fill.objects.filter(order=canceled).exists()
+    assert not Fill.objects.filter(order=behind).exists()
+    assert TradingSession.objects.get(market_session=tape).last_trade_price_cents == 9800
 
 
 @pytest.mark.django_db
@@ -140,10 +153,12 @@ def test_short_proceeds_reserved_margin_threshold_and_gap_loss(clock):
     tape = make_tape([10000, 14999, 15000, 50000, 9000])
     player = make_player()
     # 50 shares at 100: sale proceeds are segregated and cannot fund another entry.
+    place(make_player("bidder"), tape, side="buy", quantity=50_000, limit=10000)
     short = place(player, tape, side="sell", quantity=50_000)
     account = short.account
     assert account.short_proceeds_units == 500_000_000
     assert account.cash_units == 999_900_000
+    place(make_player("bidder_two"), tape, side="buy", quantity=50_000, limit=10000)
     assert place(player, tape, side="sell", quantity=50_000).status == Order.Status.REJECTED
     pending = place(player, tape, limit=8000)
     assert pending.status == Order.Status.OPEN
@@ -159,9 +174,10 @@ def test_short_proceeds_reserved_margin_threshold_and_gap_loss(clock):
 
     gap = make_tape([10000, 50000, 9000], opens=OPEN + timedelta(days=1))
     clock(gap.opens_at)
+    place(make_player("gap_bid"), gap, side="buy", quantity=50_000, limit=10000)
     place(player, gap, side="sell", quantity=50_000)
     run_pass(gap.closes_at)
-    result = DailyResult.objects.get(account__session__market_session=gap)
+    result = DailyResult.objects.get(account__player=player, account__session__market_session=gap)
     assert result.pnl_units == -2_000_200_000
     assert result.account.cash_units == -1_000_200_000
     assert (result.player_fills, result.automatic_fills) == (1, 1)
@@ -172,10 +188,13 @@ def test_short_proceeds_reserved_margin_threshold_and_gap_loss(clock):
 def test_exact_margin_threshold_and_partial_cover(clock):
     tape = make_tape([10000, 14999, 15000, 13000])
     player = make_player()
+    bidder = make_player("bidder")
+    place(bidder, tape, side="buy", quantity=50_000, limit=10000)
     short = place(player, tape, side="sell", quantity=50_000)
     run_pass(OPEN + SECOND)
-    assert Fill.objects.count() == 1  # equity equals liability exactly at 149.99
+    assert short.account.fills.count() == 1  # equity equals liability exactly at 149.99
     clock(OPEN + SECOND)
+    place(bidder, tape, side="sell", quantity=25_001, limit=10000)
     cover = place(player, tape, quantity=25_001)
     assert cover.status == Order.Status.FILLED
     account = short.account
@@ -187,19 +206,26 @@ def test_exact_margin_threshold_and_partial_cover(clock):
 
 
 @pytest.mark.django_db
-def test_collateral_reservation_and_fill_price_risk_check(clock):
+def test_collateral_reservation_and_resting_order_survives_the_tape(clock):
     tape = make_tape([10000, 50000])
     player = make_player()
+    seller = make_player("seller")
+    ask = place(seller, tape, side="sell", quantity=2000, limit=10000)
     buy = place(player, tape, quantity=99_000, limit=9999)
     assert buy.status == Order.Status.OPEN
-    assert place(player, tape, quantity=2000).status == Order.Status.REJECTED
+    blocked = place(player, tape, quantity=2000)
+    assert blocked.status == Order.Status.REJECTED
+    assert not Fill.objects.exists()
     cancel_order(player.pk, tape.date, buy.pk)
     assert buy.account.fills.count() == 0
+    took = place(make_player("taker"), tape, quantity=2000)
+    ask.refresh_from_db()
+    assert took.status == ask.status == Order.Status.FILLED
     sell = place(player, tape, side="sell", quantity=90_000, limit=10100)
     assert sell.status == Order.Status.OPEN
     run_pass(tape.closes_at)
     sell.refresh_from_db()
-    assert sell.status == Order.Status.REJECTED
+    assert sell.status == Order.Status.EXPIRED
     assert sell.account.fills.count() == 0
     assert sell.account.result.rank is None
     assert sell.account.result.pnl_units == 0
@@ -220,6 +246,7 @@ def test_session_bounds_eligibility_and_idempotent_retries(clock):
         submit_order(outsider.pk, tape.date, request)
     order, created = submit_order(player.pk, tape.date, request)
     assert created
+    assert order.status == Order.Status.REJECTED
     assert submit_order(player.pk, tape.date, request) == (order, False)
     with pytest.raises(TradingError, match="request_conflict"):
         submit_order(player.pk, tape.date, replace(request, quantity_millis=2))
@@ -230,12 +257,13 @@ def test_session_bounds_eligibility_and_idempotent_retries(clock):
     clock(draft.opens_at)
     with pytest.raises(TradingError, match="market_closed"):
         place(player, draft)
-    assert Order.objects.count() == Fill.objects.count() == 1
+    assert Order.objects.count() == 1 and Fill.objects.count() == 0
 
 
 @pytest.mark.django_db
 def test_exact_competition_ranks_exclude_no_fills(clock):
     tape = make_tape([10000, 11000])
+    place(make_player("seller"), tape, side="sell", quantity=21_000, limit=10000)
     for handle, quantity in [("one", 10000), ("two", 10000), ("three", 1000)]:
         place(make_player(handle), tape, quantity=quantity)
     place(make_player("unfilled"), tape, limit=8000)
@@ -246,6 +274,7 @@ def test_exact_competition_ranks_exclude_no_fills(clock):
         1,
         3,
         None,
+        4,
     ]
     response = APIClient().get("/api/v1/leaderboard/", {"date": tape.date.isoformat()})
     assert response.status_code == 200
@@ -253,6 +282,7 @@ def test_exact_competition_ranks_exclude_no_fills(clock):
         (1, "one", "98.00000"),
         (1, "two", "98.00000"),
         (3, "three", "8.00000"),
+        (4, "seller", "-214.00000"),
     ]
 
 
@@ -276,6 +306,7 @@ def test_concurrent_submission_and_settlement(clock):
     assert connection.vendor == "postgresql"
     tape = make_tape([10000, 10100])
     player = make_player()
+    place(make_player("seller"), tape, side="sell", quantity=90_000, limit=10000)
     a = OrderRequest(uuid4(), "buy", "market", 75_000)
     b = replace(a, request_id=uuid4())
     # Two retries for one order race each other and a different order that cannot also fill.
@@ -284,24 +315,37 @@ def test_concurrent_submission_and_settlement(clock):
     assert outcomes[0][0].pk == outcomes[1][0].pk
     assert Order.objects.filter(status=Order.Status.FILLED).count() == 1
     assert Order.objects.filter(status=Order.Status.REJECTED).count() == 1
-    assert DailyAccount.objects.get().position_millis == 75_000
+    account = DailyAccount.objects.get(player=player)
+    assert account.position_millis == 75_000
     race(lambda: run_pass(tape.closes_at), lambda: run_pass(tape.closes_at))
-    assert Fill.objects.count() == 2
-    assert DailyResult.objects.get().pnl_units == 75_000 * 100 - 200_000
+    account.refresh_from_db()
+    assert account.fills.count() == 2
+    assert account.result.pnl_units == 75_000 * 100 - 200_000
 
 
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_matching_and_cancel_cannot_undo_earlier_fill(clock):
     tape = make_tape([10000, 9900, 10100])
-    player = make_player()
-    order = place(player, tape, limit=9900)
+    seller = make_player("seller")
+    buyer = make_player("buyer")
+    order = place(seller, tape, side="sell", limit=9900)
     clock(OPEN + 2 * SECOND)
-    _, result = race(
-        lambda: run_pass(OPEN + 2 * SECOND),
-        lambda: cancel_order(player.pk, tape.date, order.pk),
+    filled_buy, canceled = race(
+        lambda: place(buyer, tape, quantity=1000),
+        lambda: cancel_order(seller.pk, tape.date, order.pk),
     )
-    assert result.status == Order.Status.FILLED
-    assert Fill.objects.get().tick.sequence == 1
+    order.refresh_from_db()
+    assert canceled.status == order.status
+    assert order.status in {Order.Status.FILLED, Order.Status.CANCELED}
+    if order.status == Order.Status.FILLED:
+        assert filled_buy.status == Order.Status.FILLED
+        assert order.remaining_millis == 0
+        assert Fill.objects.filter(order=order, price_cents=9900, tick__isnull=True).exists()
+        assert cancel_order(seller.pk, tape.date, order.pk).status == Order.Status.FILLED
+    else:
+        assert filled_buy.status == Order.Status.REJECTED
+        assert order.remaining_millis == 0
+        assert not Fill.objects.filter(order=order).exists()
 
 
 @pytest.mark.parametrize(
@@ -323,15 +367,16 @@ def test_order_request_rejects_invalid_fixed_point_inputs(changes):
 
 
 @pytest.mark.django_db
-def test_last_tick_matches_before_session_close(clock):
+def test_resting_limit_expires_at_close_without_tape_fill(clock):
     tape = make_tape([10000, 9000])
     order = place(make_player(), tape, limit=9500)
     run_pass(tape.closes_at)
-    assert list(order.account.fills.order_by("pk").values_list("reason", "tick__sequence")) == [
-        (Fill.Reason.PLAYER, 1),
-        (Fill.Reason.CLOSE, 1),
-    ]
-    assert order.account.result.pnl_units == -200_000
+    order.refresh_from_db()
+    assert order.status == Order.Status.EXPIRED
+    assert order.remaining_millis == 0
+    assert not order.account.fills.exists()
+    assert order.account.result.pnl_units == 0
+    assert order.account.result.rank is None
 
 
 @pytest.fixture
@@ -397,13 +442,17 @@ def test_trading_api_privacy_csrf_and_retry(clock, trading_clients):
 
     clock(OPEN + SECOND)
     run_pass(OPEN + SECOND)
+    assert first.get(path).json()["openOrders"][0]["status"] == "open"
+    seller = make_player("seller")
+    assert place(seller, tape, side="sell", quantity=2001).status == Order.Status.FILLED
     retry = first.post(f"{path}orders/", order_data, format="json", **csrf)
     assert retry.status_code == 200 and retry.json()["status"] == "filled"
     assert first.post(cancel, **csrf).json()["status"] == "filled"
-    assert Order.objects.count() == Fill.objects.count() == 1
+    assert Order.objects.get(pk=order["id"]).fills.count() == 1
     snapshot = first.get(path).json()
-    assert snapshot["cash"] == "9808.90500" and snapshot["position"] == "2.001"
-    assert snapshot["fills"][0]["priceCents"] == 9500
+    assert snapshot["cash"] == "9804.88299" and snapshot["position"] == "2.001"
+    assert snapshot["fills"][0]["priceCents"] == 9701
+    assert snapshot["fills"][0]["tickSequence"] is None
     assert snapshot["fills"][0]["fee"] == "1.00000"
     assert second.get(f"{path}fills/").json() == {"fills": [], "nextBefore": None}
 
@@ -411,7 +460,7 @@ def test_trading_api_privacy_csrf_and_retry(clock, trading_clients):
     assert first.get(path).json()["settling"] is True
     run_pass(tape.closes_at)
     closed = first.get(path).json()
-    assert closed["result"] == {"pnl": "-10.00400", "playerFills": 1, "automaticFills": 1}
+    assert closed["result"] == {"pnl": "-14.02601", "playerFills": 1, "automaticFills": 1}
     assert closed["position"] == "0.000" and closed["settling"] is False
     assert second.get(path).json()["result"] is None
 
@@ -438,6 +487,7 @@ def test_trading_api_validation_and_fill_pagination(clock, trading_clients, monk
             == 400
         )
     assert not Order.objects.exists()
+    place(make_player("seller"), tape, side="sell", quantity=3003, limit=10000)
     assert first.get("/api/v1/trading/2026-02-30/").status_code == 400
     assert first.get(f"{path}fills/?before=-1").status_code == 400
     for _ in range(3):
